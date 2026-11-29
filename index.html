@@ -324,7 +324,7 @@
 <div class="main">
   <div class="topbar">
     <button class="btn-pill" onclick="document.body.classList.toggle('sidebar-collapsed')">☰ Songs</button>
-    <button class="btn-pill" id="micBtn" onclick="toggleMicWaitMode()">🎤 Start Mic Wait Mode (v4)</button>
+    <button class="btn-pill" id="micBtn" onclick="toggleMicWaitMode()">🎤 Start Mic Wait Mode (v5)</button>
     <button class="btn-pill" onclick="skipNote()">Skip →</button>
     <button class="btn-pill" onclick="resetSong()">↺ Restart</button>
     <button class="btn-pill" onclick="hearTargetNote()">🔊 Hear Note</button>
@@ -473,6 +473,34 @@ const DEFAULT_SONGS = [
     ]
   },
   {
+    id: "zindagi_preludes_interlude",
+    title: "Zindagi Har Kadam · Preludes & Interlude",
+    meta: "Meri Jung (1985) · Instrumental Hooks (Scale: B)",
+    lines: [
+      { label: "Opening Prelude · Part A", tokens: [["Ni","♪"],["Sa'","♪"],["Re'","♪"],["Ga'","♪"],["Re'","♪"],["Sa'","♪"],["Ni","♪"],["Dha","♪"],["Pa","♪"],["Dha","♪"],["Ni","♪"]] },
+      { label: "Opening Prelude · Part B", tokens: [["Pa","♪"],["Dha","♪"],["Ni","♪"],["Sa'","♪"],["Ni","♪"],["Dha","♪"],["Pa","♪"],["Ma","♪"],["Ga","♪"],["Re","♪"],["Sa","♪"]] },
+      { label: "Mid-Song Interlude", tokens: [["Sa","♪"],["Ga","♪"],["Pa","♪"],["Dha","♪"],["Pa","♪"],["Ga","♪"],["Re","♪"],["Ga","♪"],["Ma","♪"],["Pa","♪"],["Dha","♪"],["Ni","♪"],["Sa'","♪"]] }
+    ]
+  },
+  {
+    id: "lag_ja_gale_prelude",
+    title: "Lag Ja Gale · Opening Prelude Motif",
+    meta: "Woh Kaun Thi? (1964) · Instrumental Phrase",
+    lines: [
+      { label: "Prelude Phrase 1", tokens: [["Pa","♪"],["Dha","♪"],["Pa","♪"],["Ma","♪"],["Ga","♪"],["Ma","♪"],["Ga","♪"],["Re","♪"],["Sa","♪"]] },
+      { label: "Prelude Phrase 2", tokens: [["Ga","♪"],["Ma","♪"],["Pa","♪"],["Dha","♪"],["Ni","♪"],["Sa'","♪"],["Ni","♪"],["Dha","♪"],["Pa","♪"]] }
+    ]
+  },
+  {
+    id: "pal_pal_interlude",
+    title: "Pal Pal Dil Ke Paas · Interlude Hook",
+    meta: "Blackmail (1973) · Instrumental Motif",
+    lines: [
+      { label: "Interlude Line 1", tokens: [["Sa","♪"],["Re","♪"],["Ga","♪"],["Ma","♪"],["Pa","♪"],["Ma","♪"],["Ga","♪"],["Re","♪"]] },
+      { label: "Interlude Line 2", tokens: [["Ga","♪"],["Pa","♪"],["Dha","♪"],["Pa","♪"],["Ma","♪"],["Ga","♪"],["Re","♪"],["Sa","♪"]] }
+    ]
+  },
+  {
     id: "alankar_warmup",
     title: "Daily Sargam Alankar",
     meta: "Bilawal Thaat Warmup",
@@ -485,7 +513,7 @@ const DEFAULT_SONGS = [
 
 function loadSongs() {
   try {
-    const saved = JSON.parse(localStorage.getItem("sargam_songs_v4") || "null");
+    const saved = JSON.parse(localStorage.getItem("sargam_songs_v5") || "null");
     if (Array.isArray(saved) && saved.length) return saved;
   } catch (e) {}
   return DEFAULT_SONGS;
@@ -619,7 +647,7 @@ async function toggleMicWaitMode() {
     cancelAnimationFrame(rafId);
     if (micStream) micStream.getTracks().forEach(t => t.stop());
     micStream = null;
-    btn.textContent = "🎤 Start Mic Wait Mode (v4)";
+    btn.textContent = "🎤 Start Mic Wait Mode (v5)";
     btn.classList.remove("mic-active");
     heard.textContent = "Mic: Off";
     heard.className = "badge heard";
@@ -847,7 +875,7 @@ function saveNewSong() {
     tokens: raw.trim().split(/\s+/).map(p => { const [s, l] = p.split("|"); return [s || "Sa", l || s || ""]; })
   }));
   songs.push({ id: "song_" + Date.now(), title, meta, lines });
-  localStorage.setItem("sargam_songs_v4", JSON.stringify(songs));
+  localStorage.setItem("sargam_songs_v5", JSON.stringify(songs));
   currentSongIdx = songs.length - 1;
   cursor = 0;
   closeAddModal();
