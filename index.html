@@ -108,6 +108,7 @@
     gap: 7px;
     cursor: pointer;
   }
+  .ctrl-pill input[type="range"] { width: 82px; accent-color: var(--cyan); cursor: pointer; }
   .ctrl-pill select {
     background: transparent;
     color: var(--text);
@@ -324,7 +325,13 @@
 <div class="main">
   <div class="topbar">
     <button class="btn-pill" onclick="document.body.classList.toggle('sidebar-collapsed')">☰ Songs</button>
-    <button class="btn-pill" id="micBtn" onclick="toggleMicWaitMode()">🎤 Start Mic Wait Mode (v5)</button>
+    <button class="btn-pill" id="micBtn" onclick="toggleMicWaitMode()">🎤 Start Mic Wait Mode (v6)</button>
+    <button class="btn-pill" id="demoPlayBtn" onclick="toggleDemoPlay()">▶ Demo Play</button>
+    <button class="btn-pill" onclick="stopDemoPlay()">■ Stop</button>
+    <div class="ctrl-pill">
+      <span>Tempo: <strong id="bpmVal">88</strong></span>
+      <input type="range" id="bpmSlider" min="45" max="150" value="88" oninput="document.getElementById('bpmVal').textContent=this.value" />
+    </div>
     <button class="btn-pill" onclick="skipNote()">Skip →</button>
     <button class="btn-pill" onclick="resetSong()">↺ Restart</button>
     <button class="btn-pill" onclick="hearTargetNote()">🔊 Hear Note</button>
@@ -513,7 +520,7 @@ const DEFAULT_SONGS = [
 
 function loadSongs() {
   try {
-    const saved = JSON.parse(localStorage.getItem("sargam_songs_v5") || "null");
+    const saved = JSON.parse(localStorage.getItem("sargam_songs_v6") || "null");
     if (Array.isArray(saved) && saved.length) return saved;
   } catch (e) {}
   return DEFAULT_SONGS;
@@ -647,7 +654,7 @@ async function toggleMicWaitMode() {
     cancelAnimationFrame(rafId);
     if (micStream) micStream.getTracks().forEach(t => t.stop());
     micStream = null;
-    btn.textContent = "🎤 Start Mic Wait Mode (v5)";
+    btn.textContent = "🎤 Start Mic Wait Mode (v6)";
     btn.classList.remove("mic-active");
     heard.textContent = "Mic: Off";
     heard.className = "badge heard";
@@ -875,7 +882,7 @@ function saveNewSong() {
     tokens: raw.trim().split(/\s+/).map(p => { const [s, l] = p.split("|"); return [s || "Sa", l || s || ""]; })
   }));
   songs.push({ id: "song_" + Date.now(), title, meta, lines });
-  localStorage.setItem("sargam_songs_v5", JSON.stringify(songs));
+  localStorage.setItem("sargam_songs_v6", JSON.stringify(songs));
   currentSongIdx = songs.length - 1;
   cursor = 0;
   closeAddModal();
