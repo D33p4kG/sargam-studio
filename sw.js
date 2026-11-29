@@ -1,4 +1,4 @@
-const CACHE_NAME = "sargam-studio-v7";
+const CACHE_NAME = "sargam-studio-v8";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
@@ -15,7 +15,6 @@ self.addEventListener("activate", (e) => {
   self.clients.claim();
 });
 
-// Network-first: always load latest code when online, fall back to cache offline
 self.addEventListener("fetch", (e) => {
   e.respondWith(
     fetch(e.request)

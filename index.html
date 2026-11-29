@@ -397,7 +397,7 @@ const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 const SARGAM_BY_OFFSET = ["Sa","re","Re","ga","Ga","Ma","ma","Pa","dha","Dha","ni","Ni"];
 
 function parseSargamToOffset(tok) {
-  let s = tok.trim();
+  let s = (tok || "").trim();
   let oct = 0;
   if (s.startsWith(".")) { oct = -12; s = s.slice(1); }
   else if (s.endsWith("'")) { oct = 12; s = s.slice(0, -1); }
@@ -409,6 +409,16 @@ function parseSargamToOffset(tok) {
 }
 
 const DEFAULT_SONGS = [
+  {
+    id: "zindagi_preludes_interlude",
+    title: "Zindagi Har Kadam · Preludes & Interlude",
+    meta: "Meri Jung (1985) · Instrumental Hooks (Scale: B)",
+    lines: [
+      { label: "Opening Prelude · Part A", tokens: [["Ni","♪"],["Sa'","♪"],["Re'","♪"],["Ga'","♪"],["Re'","♪"],["Sa'","♪"],["Ni","♪"],["Dha","♪"],["Pa","♪"],["Dha","♪"],["Ni","♪"]] },
+      { label: "Opening Prelude · Part B", tokens: [["Pa","♪"],["Dha","♪"],["Ni","♪"],["Sa'","♪"],["Ni","♪"],["Dha","♪"],["Pa","♪"],["Ma","♪"],["Ga","♪"],["Re","♪"],["Sa","♪"]] },
+      { label: "Mid-Song Interlude", tokens: [["Sa","♪"],["Ga","♪"],["Pa","♪"],["Dha","♪"],["Pa","♪"],["Ga","♪"],["Re","♪"],["Ga","♪"],["Ma","♪"],["Pa","♪"],["Dha","♪"],["Ni","♪"],["Sa'","♪"]] }
+    ]
+  },
   {
     id: "zindagi_har_kadam_full",
     title: "Zindagi Har Kadam (Full)",
@@ -422,6 +432,15 @@ const DEFAULT_SONGS = [
     ]
   },
   {
+    id: "lag_ja_gale_prelude",
+    title: "Lag Ja Gale · Opening Prelude Motif",
+    meta: "Woh Kaun Thi? (1964) · Instrumental Phrase",
+    lines: [
+      { label: "Prelude Phrase 1", tokens: [["Pa","♪"],["Dha","♪"],["Pa","♪"],["Ma","♪"],["Ga","♪"],["Ma","♪"],["Ga","♪"],["Re","♪"],["Sa","♪"]] },
+      { label: "Prelude Phrase 2", tokens: [["Ga","♪"],["Ma","♪"],["Pa","♪"],["Dha","♪"],["Ni","♪"],["Sa'","♪"],["Ni","♪"],["Dha","♪"],["Pa","♪"]] }
+    ]
+  },
+  {
     id: "lag_ja_gale",
     title: "Lag Ja Gale",
     meta: "Woh Kaun Thi? (1964) · Lata Mangeshkar",
@@ -429,6 +448,15 @@ const DEFAULT_SONGS = [
       { label: "Mukhda · Line 1", tokens: [["Ga","लग"],["Ma","जा"],["Pa","ग"],["Dha","ले"],["Pa","कि"],["Ma","फिर"],["Ga","ये"],["Re","ह"],["Ga","सीं"],["Ma","रात"],["Ga","हो"],["Re","न"],["Sa","हो"]] },
       { label: "Mukhda · Line 2", tokens: [["Sa","शा"],["Re","यद"],["ga","फिर"],["Ma","इस"],["Pa","ज"],["Dha","नम"],["Pa","में"],["Ma","मु"],["Ga","ला"],["Re","क़ात"],["Sa","हो"],["Re","न"],["Sa","हो"]] },
       { label: "Antara · Line 1", tokens: [["Pa","हम"],["Pa","को"],["Dha","मि"],["Ni","ली"],["Sa'","हैं"],["Sa'","आज"],["Ni","ये"],["Dha","घ"],["Pa","ड़ि"],["Ma","यां"],["Ga","न"],["Ma","सीब"],["Pa","से"]] }
+    ]
+  },
+  {
+    id: "pal_pal_interlude",
+    title: "Pal Pal Dil Ke Paas · Interlude Hook",
+    meta: "Blackmail (1973) · Instrumental Motif",
+    lines: [
+      { label: "Interlude Line 1", tokens: [["Sa","♪"],["Re","♪"],["Ga","♪"],["Ma","♪"],["Pa","♪"],["Ma","♪"],["Ga","♪"],["Re","♪"]] },
+      { label: "Interlude Line 2", tokens: [["Ga","♪"],["Pa","♪"],["Dha","♪"],["Pa","♪"],["Ma","♪"],["Ga","♪"],["Re","♪"],["Sa","♪"]] }
     ]
   },
   {
@@ -480,34 +508,6 @@ const DEFAULT_SONGS = [
     ]
   },
   {
-    id: "zindagi_preludes_interlude",
-    title: "Zindagi Har Kadam · Preludes & Interlude",
-    meta: "Meri Jung (1985) · Instrumental Hooks (Scale: B)",
-    lines: [
-      { label: "Opening Prelude · Part A", tokens: [["Ni","♪"],["Sa'","♪"],["Re'","♪"],["Ga'","♪"],["Re'","♪"],["Sa'","♪"],["Ni","♪"],["Dha","♪"],["Pa","♪"],["Dha","♪"],["Ni","♪"]] },
-      { label: "Opening Prelude · Part B", tokens: [["Pa","♪"],["Dha","♪"],["Ni","♪"],["Sa'","♪"],["Ni","♪"],["Dha","♪"],["Pa","♪"],["Ma","♪"],["Ga","♪"],["Re","♪"],["Sa","♪"]] },
-      { label: "Mid-Song Interlude", tokens: [["Sa","♪"],["Ga","♪"],["Pa","♪"],["Dha","♪"],["Pa","♪"],["Ga","♪"],["Re","♪"],["Ga","♪"],["Ma","♪"],["Pa","♪"],["Dha","♪"],["Ni","♪"],["Sa'","♪"]] }
-    ]
-  },
-  {
-    id: "lag_ja_gale_prelude",
-    title: "Lag Ja Gale · Opening Prelude Motif",
-    meta: "Woh Kaun Thi? (1964) · Instrumental Phrase",
-    lines: [
-      { label: "Prelude Phrase 1", tokens: [["Pa","♪"],["Dha","♪"],["Pa","♪"],["Ma","♪"],["Ga","♪"],["Ma","♪"],["Ga","♪"],["Re","♪"],["Sa","♪"]] },
-      { label: "Prelude Phrase 2", tokens: [["Ga","♪"],["Ma","♪"],["Pa","♪"],["Dha","♪"],["Ni","♪"],["Sa'","♪"],["Ni","♪"],["Dha","♪"],["Pa","♪"]] }
-    ]
-  },
-  {
-    id: "pal_pal_interlude",
-    title: "Pal Pal Dil Ke Paas · Interlude Hook",
-    meta: "Blackmail (1973) · Instrumental Motif",
-    lines: [
-      { label: "Interlude Line 1", tokens: [["Sa","♪"],["Re","♪"],["Ga","♪"],["Ma","♪"],["Pa","♪"],["Ma","♪"],["Ga","♪"],["Re","♪"]] },
-      { label: "Interlude Line 2", tokens: [["Ga","♪"],["Pa","♪"],["Dha","♪"],["Pa","♪"],["Ma","♪"],["Ga","♪"],["Re","♪"],["Sa","♪"]] }
-    ]
-  },
-  {
     id: "alankar_warmup",
     title: "Daily Sargam Alankar",
     meta: "Bilawal Thaat Warmup",
@@ -520,7 +520,7 @@ const DEFAULT_SONGS = [
 
 function loadSongs() {
   try {
-    const saved = JSON.parse(localStorage.getItem("sargam_songs_v6") || "null");
+    const saved = JSON.parse(localStorage.getItem("sargam_songs_v8") || "null");
     if (Array.isArray(saved) && saved.length) return saved;
   } catch (e) {}
   return DEFAULT_SONGS;
@@ -528,11 +528,11 @@ function loadSongs() {
 
 let songs = loadSongs();
 let currentSongIdx = 0;
-let rootSemitone = 1; // C#
+let rootSemitone = 1;
 let flatTokens = [];
 let cursor = 0;
 
-// === WebAudio Reference Tone & Tanpura ===
+// === Audio Engine ===
 let audioCtx = null;
 function getAudioCtx() {
   if (!audioCtx) {
@@ -544,16 +544,6 @@ function getAudioCtx() {
   }
   return audioCtx;
 }
-function unlockIOSAudio() {
-  const ctx = getAudioCtx();
-  try {
-    const b = ctx.createBuffer(1, 1, 22050);
-    const s = ctx.createBufferSource();
-    s.buffer = b;
-    s.connect(ctx.destination);
-    s.start(0);
-  } catch (e) {}
-}
 function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
 function playPianoMidi(midi, duration = 0.55) {
@@ -564,7 +554,7 @@ function playPianoMidi(midi, duration = 0.55) {
   osc.type = "triangle";
   osc.frequency.setValueAtTime(midiToFreq(midi), now);
   gain.gain.setValueAtTime(0.001, now);
-  gain.gain.linearRampToValueAtTime(0.22, now + 0.015);
+  gain.gain.linearRampToValueAtTime(0.24, now + 0.015);
   gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
   osc.connect(gain);
   gain.connect(ctx.destination);
@@ -600,43 +590,115 @@ function toggleTanpura() {
   btn.classList.add("gold-active");
 }
 
-// === Real-Time Mic Pitch Detection (Autocorrelation) ===
+// === Demo Piano Playback ===
+let isDemoPlaying = false;
+let demoInterval = null;
+
+function stopDemoPlay() {
+  isDemoPlaying = false;
+  if (demoInterval) {
+    clearInterval(demoInterval);
+    demoInterval = null;
+  }
+  document.querySelectorAll(".piano .hit-key").forEach(k => k.classList.remove("hit-key"));
+  const btn = document.getElementById("demoPlayBtn");
+  if (btn) {
+    btn.textContent = "▶ Demo Play";
+    btn.classList.remove("play-active");
+  }
+  highlightCursor();
+}
+
+function playDemoStep() {
+  if (!isDemoPlaying || !flatTokens.length) {
+    stopDemoPlay();
+    return;
+  }
+  if (cursor >= flatTokens.length) cursor = 0;
+
+  highlightCursor();
+  const tok = flatTokens[cursor];
+  const midi = getTargetMidi(tok);
+
+  // Light up virtual piano key + sound the note
+  document.querySelectorAll(".piano .hit-key").forEach(k => k.classList.remove("hit-key"));
+  const keyEl = document.querySelector(`.piano [data-midi="${midi}"]`);
+  if (keyEl) keyEl.classList.add("hit-key");
+  playPianoMidi(midi, 0.55);
+
+  cursor++;
+  if (cursor >= flatTokens.length) {
+    setTimeout(stopDemoPlay, 550);
+    if (demoInterval) {
+      clearInterval(demoInterval);
+      demoInterval = null;
+    }
+  }
+}
+
+function toggleDemoPlay() {
+  getAudioCtx();
+  if (isDemoPlaying) {
+    stopDemoPlay();
+    return;
+  }
+  if (micActive) {
+    toggleMicWaitMode();
+  }
+  if (!flatTokens.length) return;
+  if (cursor >= flatTokens.length) cursor = 0;
+
+  isDemoPlaying = true;
+  const btn = document.getElementById("demoPlayBtn");
+  if (btn) {
+    btn.textContent = "■ Stop Demo";
+    btn.classList.add("play-active");
+  }
+
+  const bpmEl = document.getElementById("bpmSlider");
+  const bpm = bpmEl ? (parseInt(bpmEl.value, 10) || 88) : 88;
+  const stepMs = Math.max(220, Math.round(60000 / bpm));
+
+  playDemoStep();
+  if (isDemoPlaying && cursor < flatTokens.length) {
+    demoInterval = setInterval(playDemoStep, stepMs);
+  }
+}
+
+// === FFT Harmonic Pitch Detection for Mic Wait Mode ===
 let micActive = false;
 let micStream = null;
 let analyser = null;
 let micBuf = null;
+let freqBuf = null;
 let rafId = null;
 let matchStreak = 0;
 let cooldownUntil = 0;
 
-let freqBuf = null;
-function detectPitchFFT(analyser, timeBuf, sampleRate) {
-  // 1. Update volume meter
-  analyser.getFloatTimeDomainData(timeBuf);
+function detectPitchFFT(analyserNode, timeBuf, sampleRate) {
+  analyserNode.getFloatTimeDomainData(timeBuf);
   let rms = 0;
   for (let i = 0; i < timeBuf.length; i++) rms += timeBuf[i] * timeBuf[i];
   rms = Math.sqrt(rms / timeBuf.length);
-  document.getElementById("meterFill").style.width = Math.min(100, Math.round(rms * 1600)) + "%";
+  const meter = document.getElementById("meterFill");
+  if (meter) meter.style.width = Math.min(100, Math.round(rms * 1600)) + "%";
   if (rms < 0.0015) return -1;
 
-  // 2. Read frequency spectrum (dB)
-  if (!freqBuf || freqBuf.length !== analyser.frequencyBinCount) {
-    freqBuf = new Float32Array(analyser.frequencyBinCount);
+  if (!freqBuf || freqBuf.length !== analyserNode.frequencyBinCount) {
+    freqBuf = new Float32Array(analyserNode.frequencyBinCount);
   }
-  analyser.getFloatFrequencyData(freqBuf);
+  analyserNode.getFloatFrequencyData(freqBuf);
 
-  const binHz = sampleRate / analyser.fftSize;
+  const binHz = sampleRate / analyserNode.fftSize;
   const minBin = Math.max(2, Math.floor(80 / binHz));
   const maxBin = Math.min(freqBuf.length - 2, Math.ceil(1100 / binHz));
 
-  // Estimate noise floor in piano range
   let sumDb = 0, count = 0;
   for (let i = minBin; i <= maxBin; i++) {
     if (isFinite(freqBuf[i])) { sumDb += freqBuf[i]; count++; }
   }
   const noiseFloor = count ? (sumDb / count) : -90;
 
-  // Score each bin using fundamental + 2nd & 3rd harmonics
   let bestBin = -1;
   let bestScore = -Infinity;
   for (let i = minBin; i <= maxBin; i++) {
@@ -645,15 +707,10 @@ function detectPitchFFT(analyser, timeBuf, sampleRate) {
     const db2 = (i * 2 < freqBuf.length) ? freqBuf[i * 2] : noiseFloor;
     const db3 = (i * 3 < freqBuf.length) ? freqBuf[i * 3] : noiseFloor;
     const score = db1 + 0.5 * Math.max(noiseFloor, db2) + 0.3 * Math.max(noiseFloor, db3);
-    if (score > bestScore) {
-      bestScore = score;
-      bestBin = i;
-    }
+    if (score > bestScore) { bestScore = score; bestBin = i; }
   }
-
   if (bestBin <= 0) return -1;
 
-  // Parabolic interpolation for sub-bin Hz accuracy
   const y0 = freqBuf[bestBin - 1], y1 = freqBuf[bestBin], y2 = freqBuf[bestBin + 1];
   const denom = (y0 - 2 * y1 + y2);
   const delta = denom !== 0 ? 0.5 * (y0 - y2) / denom : 0;
@@ -669,16 +726,19 @@ async function toggleMicWaitMode() {
     cancelAnimationFrame(rafId);
     if (micStream) micStream.getTracks().forEach(t => t.stop());
     micStream = null;
-    btn.textContent = "🎤 Start Mic Wait Mode (v7)";
+    btn.textContent = "🎤 Start Mic Wait Mode (v8)";
     btn.classList.remove("mic-active");
     heard.textContent = "Mic: Off";
     heard.className = "badge heard";
-    document.getElementById("meterFill").style.width = "0%";
+    const meter = document.getElementById("meterFill");
+    if (meter) meter.style.width = "0%";
     return;
   }
 
+  if (isDemoPlaying) stopDemoPlay();
+
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    alert("Microphone requires HTTPS (e.g., GitHub Pages) on iPad, or localhost on Mac.");
+    alert("Microphone requires HTTPS on iPad or localhost on Mac.");
     return;
   }
 
@@ -720,9 +780,7 @@ function listenLoop() {
       const targetPc = ((rootSemitone + target.offset) % 12 + 12) % 12;
       if (pc === targetPc) {
         matchStreak++;
-        if (matchStreak >= 1) {
-          onNoteMatched();
-        }
+        if (matchStreak >= 1) onNoteMatched();
       } else {
         matchStreak = 0;
       }
@@ -759,7 +817,7 @@ function onNoteMatched() {
   }
 }
 
-// === UI & Visual Guide Piano ===
+// === Virtual Piano & Songbook UI ===
 const WHITE_OFFSETS = [0,2,4,5,7,9,11];
 const BLACK_MAP = { 1:0, 3:1, 6:3, 8:4, 10:5 };
 
@@ -810,7 +868,13 @@ function renderSongList() {
     const d = document.createElement("div");
     d.className = "song-item" + (idx === currentSongIdx ? " active" : "");
     d.innerHTML = `<div class="t">${s.title}</div><div class="sub">${s.meta || "Custom Song"}</div>`;
-    d.onclick = () => { currentSongIdx = idx; cursor = 0; renderSongList(); renderStage(); };
+    d.onclick = () => {
+      stopDemoPlay();
+      currentSongIdx = idx;
+      cursor = 0;
+      renderSongList();
+      renderStage();
+    };
     list.appendChild(d);
   });
 }
@@ -869,6 +933,7 @@ function skipNote() {
 }
 
 function resetSong() {
+  stopDemoPlay();
   cursor = 0;
   flatTokens.forEach(t => t.el.classList.remove("done"));
   highlightCursor();
@@ -897,7 +962,7 @@ function saveNewSong() {
     tokens: raw.trim().split(/\s+/).map(p => { const [s, l] = p.split("|"); return [s || "Sa", l || s || ""]; })
   }));
   songs.push({ id: "song_" + Date.now(), title, meta, lines });
-  localStorage.setItem("sargam_songs_v6", JSON.stringify(songs));
+  localStorage.setItem("sargam_songs_v8", JSON.stringify(songs));
   currentSongIdx = songs.length - 1;
   cursor = 0;
   closeAddModal();
@@ -908,79 +973,6 @@ function saveNewSong() {
 renderSongList();
 renderStage();
 renderPiano();
-
-// === Demo Piano Playback (v7 · iOS Audio Unlocked) ===
-var isDemoPlaying = false;
-var demoTimer = null;
-
-function toggleDemoPlay() {
-  unlockIOSAudio();
-  if (isDemoPlaying) {
-    pauseDemoPlay();
-    return;
-  }
-  if (typeof micActive !== "undefined" && micActive) {
-    toggleMicWaitMode();
-  }
-  if (!flatTokens || !flatTokens.length) return;
-  if (cursor >= flatTokens.length) cursor = 0;
-
-  isDemoPlaying = true;
-  const btn = document.getElementById("demoPlayBtn");
-  if (btn) {
-    btn.textContent = "❚❚ Pause";
-    btn.classList.add("play-active");
-  }
-  stepDemoPlay();
-}
-
-function stepDemoPlay() {
-  if (!isDemoPlaying || !flatTokens.length) return;
-  highlightCursor();
-
-  const cur = flatTokens[cursor];
-  const bpmEl = document.getElementById("bpmSlider");
-  const bpm = bpmEl ? (parseInt(bpmEl.value, 10) || 88) : 88;
-  const stepMs = Math.round(60000 / bpm);
-
-  if (cur && cur.offset !== null) {
-    const midi = getTargetMidi(cur);
-    playPianoMidi(midi, Math.min(0.85, (stepMs / 1000) * 0.88));
-    const keyEl = document.querySelector(`.piano [data-midi="${midi}"]`);
-    if (keyEl) {
-      keyEl.classList.add("hit-key");
-      setTimeout(() => keyEl.classList.remove("hit-key"), Math.max(150, Math.round(stepMs * 0.72)));
-    }
-  }
-
-  demoTimer = setTimeout(() => {
-    if (!isDemoPlaying) return;
-    if (cursor + 1 < flatTokens.length) {
-      cursor++;
-      stepDemoPlay();
-    } else {
-      stopDemoPlay();
-    }
-  }, stepMs);
-}
-
-function pauseDemoPlay() {
-  isDemoPlaying = false;
-  clearTimeout(demoTimer);
-  const btn = document.getElementById("demoPlayBtn");
-  if (btn) {
-    btn.textContent = "▶ Demo Play";
-    btn.classList.remove("play-active");
-  }
-  highlightCursor();
-}
-
-function stopDemoPlay() {
-  pauseDemoPlay();
-  cursor = 0;
-  flatTokens.forEach(t => t.el.classList.remove("done"));
-  highlightCursor();
-}
 </script>
 </body>
 </html>
