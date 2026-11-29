@@ -359,7 +359,7 @@
     <button class="btn-pill" onclick="skipNote()">Skip →</button>
     <button class="btn-pill" onclick="resetSong()">Reset</button>
     <button class="btn-pill" onclick="hearTargetNote()">🔊 Hear Note</button>
-    <button class="btn-pill" id="micBtn" onclick="toggleMicWaitMode()">🎤 Mic Wait (v17)</button>
+    <button class="btn-pill" id="micBtn" onclick="toggleMicWaitMode()">🎤 Mic Wait (v18)</button>
     <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
     <span class="badge heard" id="heardBadge">Mic: Off</span>
     <span class="badge" id="targetBadge">Play: Sa</span>
@@ -458,6 +458,7 @@ function parseSargamToOffset(tok) {
 const DEFAULT_SONGS = [
   {
     id: "zindagi_har_kadam_suite_v16",
+        recEvents: [{"tMs": 0, "durMs": 260, "midi": 78}, {"tMs": 300, "durMs": 260, "midi": 79}, {"tMs": 600, "durMs": 280, "midi": 81}, {"tMs": 920, "durMs": 780, "midi": 83}, {"tMs": 1760, "durMs": 260, "midi": 81}, {"tMs": 2060, "durMs": 280, "midi": 79}, {"tMs": 2380, "durMs": 950, "midi": 78}, {"tMs": 3650, "durMs": 280, "midi": 78}, {"tMs": 3980, "durMs": 280, "midi": 78}, {"tMs": 4310, "durMs": 720, "midi": 74}, {"tMs": 5100, "durMs": 260, "midi": 74}, {"tMs": 5400, "durMs": 260, "midi": 76}, {"tMs": 5700, "durMs": 360, "midi": 74}, {"tMs": 6120, "durMs": 260, "midi": 73}, {"tMs": 6420, "durMs": 280, "midi": 74}, {"tMs": 6740, "durMs": 280, "midi": 73}, {"tMs": 7060, "durMs": 1100, "midi": 71}],
     title: "Zindagi Har Kadam (Full + Preludes/Interlude/Postlude)",
     meta: "Meri Jung (1985) · Scale: B · Asavari Thaat",
     scale: 11,
@@ -530,6 +531,7 @@ const DEFAULT_SONGS = [
   },
   {
     id: "lag_ja_gale_suite_v16",
+        recEvents: [{"tMs": 0, "durMs": 460, "midi": 66}, {"tMs": 520, "durMs": 460, "midi": 67}, {"tMs": 1040, "durMs": 620, "midi": 69}, {"tMs": 1720, "durMs": 760, "midi": 71}, {"tMs": 2560, "durMs": 420, "midi": 69}, {"tMs": 3040, "durMs": 420, "midi": 67}, {"tMs": 3520, "durMs": 620, "midi": 66}, {"tMs": 4220, "durMs": 420, "midi": 64}, {"tMs": 4700, "durMs": 440, "midi": 66}, {"tMs": 5200, "durMs": 580, "midi": 67}, {"tMs": 5840, "durMs": 420, "midi": 66}, {"tMs": 6320, "durMs": 420, "midi": 64}, {"tMs": 6800, "durMs": 1100, "midi": 62}],
     title: "Lag Ja Gale (Prelude + Mukhda + Interlude + Postlude)",
     meta: "Woh Kaun Thi? (1964) · Scale: D · Bilawal/Kafi",
     scale: 2,
@@ -697,6 +699,7 @@ const DEFAULT_SONGS = [
   },
   {
     id: "kal_ho_naa_ho_suite_v16",
+        recEvents: [{"tMs": 0, "durMs": 340, "midi": 60}, {"tMs": 380, "durMs": 340, "midi": 62}, {"tMs": 760, "durMs": 480, "midi": 64}, {"tMs": 1300, "durMs": 320, "midi": 62}, {"tMs": 1680, "durMs": 340, "midi": 64}, {"tMs": 2060, "durMs": 340, "midi": 65}, {"tMs": 2440, "durMs": 360, "midi": 64}, {"tMs": 2860, "durMs": 620, "midi": 62}, {"tMs": 3620, "durMs": 340, "midi": 60}, {"tMs": 4000, "durMs": 340, "midi": 62}, {"tMs": 4380, "durMs": 360, "midi": 64}, {"tMs": 4800, "durMs": 950, "midi": 62}],
     title: "Kal Ho Naa Ho (Prelude + Mukhda + Interlude + Postlude)",
     meta: "Title Track (2003) · Scale: C · Bilawal Thaat",
     scale: 0,
@@ -870,14 +873,14 @@ const DEFAULT_SONGS = [
 
 function loadSongs() {
   try {
-    const saved = JSON.parse(localStorage.getItem("sargam_songs_v17") || "null");
+    const saved = JSON.parse(localStorage.getItem("sargam_songs_v18") || "null");
     if (Array.isArray(saved) && saved.length) return saved;
   } catch (e) {}
   return DEFAULT_SONGS;
 }
 
 function saveSongsToStorage() {
-  localStorage.setItem("sargam_songs_v17", JSON.stringify(songs));
+  localStorage.setItem("sargam_songs_v18", JSON.stringify(songs));
 }
 
 let songs = loadSongs();
@@ -1799,7 +1802,7 @@ async function toggleMicWaitMode() {
     cancelAnimationFrame(rafId);
     if (micStream) micStream.getTracks().forEach(t => t.stop());
     micStream = null;
-    btn.textContent = "🎤 Mic Wait (v17)";
+    btn.textContent = "🎤 Mic Wait (v18)";
     btn.classList.remove("mic-active");
     heard.textContent = "Mic: Off";
     heard.className = "badge heard";

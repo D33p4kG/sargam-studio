@@ -1,4 +1,4 @@
-const CACHE_NAME = "sargam-studio-v17";
+const CACHE_NAME = "sargam-studio-v18";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
