@@ -16,6 +16,7 @@
       --green: #22c55e;
       --gold: #eab308;
       --red: #ef4444;
+      --purple: #a855f7;
       --border: #2e394d;
     }
     * { box-sizing: border-box; }
@@ -198,7 +199,7 @@
     }
     .piano {
       position: relative;
-      height: 128px;
+      height: 134px;
       background: #10151d;
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -217,7 +218,9 @@
       padding-bottom: 6px;
       cursor: pointer;
       user-select: none;
+      position: relative;
     }
+    .key-white.thaat-note { box-shadow: inset 0 -5px 0 var(--purple); }
     .key-white.sa-root { background: #fef08a; }
     .key-white.target-key { background: #7dd3fc; }
     .key-white.hit-key { background: #4ade80; }
@@ -239,6 +242,7 @@
       z-index: 2;
       user-select: none;
     }
+    .key-black.thaat-note { box-shadow: inset 0 -4px 0 var(--purple); }
     .key-black.sa-root { background: #a16207; }
     .key-black.target-key { background: #0284c7; }
     .key-black.hit-key { background: #16a34a; }
@@ -259,7 +263,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 18px;
-      width: min(520px, 92vw);
+      width: min(540px, 92vw);
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -295,22 +299,59 @@
       </select>
     </div>
     <div class="ctrl-pill">
-      <span>Instrument:</span>
+      <span>Thaat / Scale Room:</span>
+      <select id="thaatSelect" onchange="onThaatChange()">
+        <option value="none">Off</option>
+        <option value="asavari" selected>Asavari (B Minor / Natural Minor)</option>
+        <option value="bilawal">Bilawal (Major / Ionian)</option>
+        <option value="kalyan">Kalyan (Lydian · ma#)</option>
+        <option value="khamaj">Khamaj (Mixolydian · ni)</option>
+        <option value="kafi">Kafi (Dorian · ga, ni)</option>
+        <option value="bhairav">Bhairav (re, dha)</option>
+        <option value="bhairavi">Bhairavi (Phrygian · re, ga, dha, ni)</option>
+        <option value="poorvi">Poorvi (re, ma#, dha)</option>
+        <option value="marwa">Marwa (re, ma#)</option>
+        <option value="todi">Todi (re, ga, ma#, dha)</option>
+      </select>
+      <button class="btn-pill" onclick="playThaatScale()">▶ Scale</button>
+    </div>
+    <div class="ctrl-pill">
+      <span>Instrument (15):</span>
       <select id="instrumentSelect" onchange="onInstrumentChange()">
-        <option value="harmonium" selected>Indian Harmonium</option>
-        <option value="warm_piano">Warm Piano</option>
-        <option value="bright_grand">Bright Grand</option>
-        <option value="soft_felt">Soft Felt Piano</option>
-        <option value="flute">Bansuri / Flute</option>
-        <option value="pluck_test">Rhythm Pluck Test</option>
+        <optgroup label="Indian Instruments">
+          <option value="harmonium" selected>1. Indian Harmonium</option>
+          <option value="harmonium_chorus">2. Concert Double-Reed Harmonium</option>
+          <option value="bansuri">3. Bansuri (Bamboo Flute)</option>
+          <option value="sitar">4. Sitar (Jawari Pluck)</option>
+          <option value="santoor">5. Santoor (Hammered Dulcimer)</option>
+          <option value="sarangi">6. Sarangi (Bowed String)</option>
+          <option value="shehnai">7. Shehnai (Festive Reed)</option>
+          <option value="tanpura_pluck">8. Tanpura Resonant Pluck</option>
+        </optgroup>
+        <optgroup label="Pianos & Keys">
+          <option value="warm_piano">9. Warm Studio Piano</option>
+          <option value="bright_grand">10. Bright Concert Grand</option>
+          <option value="soft_felt">11. Soft Felt Upright</option>
+          <option value="electric_ep">12. Electric Rhodes EP</option>
+          <option value="accordion_org">13. Eastern Org / Accordion</option>
+          <option value="celesta_bell">14. Celesta / Music Box</option>
+          <option value="pluck_test">15. Rhythm Click / Pluck Test</option>
+        </optgroup>
       </select>
     </div>
     <button class="btn-pill" id="tanpuraBtn" onclick="toggleTanpura()">Tanpura: OFF</button>
     <button class="btn-pill" id="demoPlayBtn" onclick="toggleDemoPlay()">▶ Demo Play</button>
-    <button class="btn-pill" onclick="stopDemoPlay()">■ Stop</button>
-    <button class="btn-pill" id="recBtn" onclick="toggleRecordTrack()">⏺ Rec Key Track</button>
+    <button class="btn-pill" onclick="stopAllPlayback()">■ Stop</button>
+    <button class="btn-pill" id="recBtn" onclick="toggleRecordTrack()">⏺ Rec Track</button>
     <button class="btn-pill" id="playRecBtn" onclick="playRecordedTrack()">▶ Play Rec (0)</button>
+    <button class="btn-pill" id="loopRecBtn" onclick="toggleLoopRec()">Loop: OFF</button>
+    <button class="btn-pill" onclick="document.getElementById('midiInput').click()">Import .MID</button>
+    <input type="file" id="midiInput" accept=".mid,.midi" style="display:none" onchange="handleMidiUpload(event)" />
     <button class="btn-pill" onclick="openTrackJsonModal()">JSON Track</button>
+    <div class="ctrl-pill">
+      <span>Speed: <strong id="recSpeedVal">1.0x</strong></span>
+      <input type="range" id="recSpeedSlider" min="50" max="150" value="100" oninput="document.getElementById('recSpeedVal').textContent=(this.value/100).toFixed(2)+'x'" />
+    </div>
     <div class="ctrl-pill">
       <span>Tempo: <strong id="bpmVal">80</strong></span>
       <input type="range" id="bpmSlider" min="45" max="150" value="80" oninput="document.getElementById('bpmVal').textContent=this.value" />
@@ -318,7 +359,7 @@
     <button class="btn-pill" onclick="skipNote()">Skip →</button>
     <button class="btn-pill" onclick="resetSong()">Reset</button>
     <button class="btn-pill" onclick="hearTargetNote()">🔊 Hear Note</button>
-    <button class="btn-pill" id="micBtn" onclick="toggleMicWaitMode()">🎤 Start Mic Wait Mode (v15)</button>
+    <button class="btn-pill" id="micBtn" onclick="toggleMicWaitMode()">🎤 Mic Wait (v17)</button>
     <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
     <span class="badge heard" id="heardBadge">Mic: Off</span>
     <span class="badge" id="targetBadge">Play: Sa</span>
@@ -330,7 +371,8 @@
     </aside>
     <div class="main-col">
       <div class="ctrl-pill" id="feelBar" style="margin: 0 18px 10px; flex-wrap: wrap; gap: 8px;">
-        <span>BPM:</span>
+        <span id="thaatNotesLabel" style="color:#d8b4fe; font-weight:600;">Asavari: Sa Re ga Ma Pa dha ni</span>
+        <span style="margin-left:8px;">BPM:</span>
         <button class="btn-pill" onclick="nudgeBpm(-5)">-5</button>
         <button class="btn-pill" onclick="setBpm(60, true)">60</button>
         <button class="btn-pill" onclick="setBpm(76, true)">76</button>
@@ -384,6 +426,21 @@ if ("serviceWorker" in navigator) {
 const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 const SARGAM_BY_OFFSET = ["Sa","re","Re","ga","Ga","Ma","ma","Pa","dha","Dha","ni","Ni"];
 
+// 10 Classical Indian Thaats (Scales Encyclopedia)
+const THAAT_DEFS = {
+  none:     { name: "None", offsets: [] },
+  bilawal:  { name: "Bilawal", offsets: [0,2,4,5,7,9,11] },
+  kalyan:   { name: "Kalyan", offsets: [0,2,4,6,7,9,11] },
+  khamaj:   { name: "Khamaj", offsets: [0,2,4,5,7,9,10] },
+  kafi:     { name: "Kafi", offsets: [0,2,3,5,7,9,10] },
+  asavari:  { name: "Asavari", offsets: [0,2,3,5,7,8,10] },
+  bhairav:  { name: "Bhairav", offsets: [0,1,4,5,7,8,11] },
+  bhairavi: { name: "Bhairavi", offsets: [0,1,3,5,7,8,10] },
+  poorvi:   { name: "Poorvi", offsets: [0,1,4,6,7,8,11] },
+  marwa:    { name: "Marwa", offsets: [0,1,4,6,7,9,11] },
+  todi:     { name: "Todi", offsets: [0,1,3,6,7,8,11] }
+};
+
 function parseSargamToOffset(tok) {
   const raw = (tok || "").trim();
   if (!raw || raw === "~" || raw === "-") return null;
@@ -400,10 +457,11 @@ function parseSargamToOffset(tok) {
 
 const DEFAULT_SONGS = [
   {
-    id: "zindagi_har_kadam_suite_v15",
+    id: "zindagi_har_kadam_suite_v16",
     title: "Zindagi Har Kadam (Full + Preludes/Interlude/Postlude)",
-    meta: "Meri Jung (1985) · Scale: B · Default 80 BPM",
+    meta: "Meri Jung (1985) · Scale: B · Asavari Thaat",
     scale: 11,
+    thaat: "asavari",
     bpm: 80,
     smooth: false,
     lines: [
@@ -471,10 +529,11 @@ const DEFAULT_SONGS = [
     ]
   },
   {
-    id: "lag_ja_gale_suite_v15",
+    id: "lag_ja_gale_suite_v16",
     title: "Lag Ja Gale (Prelude + Mukhda + Interlude + Postlude)",
-    meta: "Woh Kaun Thi? (1964) · Scale: D · Default 66 BPM",
+    meta: "Woh Kaun Thi? (1964) · Scale: D · Bilawal/Kafi",
     scale: 2,
+    thaat: "bilawal",
     bpm: 66,
     smooth: true,
     lines: [
@@ -505,10 +564,11 @@ const DEFAULT_SONGS = [
     ]
   },
   {
-    id: "pal_pal_dil_ke_paas_suite_v15",
+    id: "pal_pal_dil_ke_paas_suite_v16",
     title: "Pal Pal Dil Ke Paas (Prelude + Mukhda + Interlude + Postlude)",
-    meta: "Blackmail (1973) · Scale: C · Default 76 BPM",
+    meta: "Blackmail (1973) · Scale: C · Bilawal Thaat",
     scale: 0,
+    thaat: "bilawal",
     bpm: 76,
     smooth: true,
     lines: [
@@ -539,10 +599,11 @@ const DEFAULT_SONGS = [
     ]
   },
   {
-    id: "tujhse_naraz_nahi_suite_v15",
+    id: "tujhse_naraz_nahi_suite_v16",
     title: "Tujhse Naraz Nahi (Prelude + Mukhda + Interlude + Postlude)",
-    meta: "Masoom (1983) · Scale: C · Default 72 BPM",
+    meta: "Masoom (1983) · Scale: C · Bilawal Thaat",
     scale: 0,
+    thaat: "bilawal",
     bpm: 72,
     smooth: true,
     lines: [
@@ -573,10 +634,11 @@ const DEFAULT_SONGS = [
     ]
   },
   {
-    id: "chhu_kar_mere_manko_suite_v15",
+    id: "chhu_kar_mere_manko_suite_v16",
     title: "Chhu Kar Mere Manko (Prelude + Mukhda + Interlude + Postlude)",
-    meta: "Yaarana (1981) · Scale: C · Default 92 BPM",
+    meta: "Yaarana (1981) · Scale: C · Bilawal Thaat",
     scale: 0,
+    thaat: "bilawal",
     bpm: 92,
     smooth: true,
     lines: [
@@ -603,10 +665,11 @@ const DEFAULT_SONGS = [
     ]
   },
   {
-    id: "ajeeb_dastaan_suite_v15",
+    id: "ajeeb_dastaan_suite_v16",
     title: "Ajeeb Dastaan (Prelude + Mukhda + Interlude + Postlude)",
-    meta: "Dil Apna Aur Preet Parai (1960) · Scale: C · Default 92 BPM",
+    meta: "Dil Apna Aur Preet Parai (1960) · Scale: C · Bilawal Thaat",
     scale: 0,
+    thaat: "bilawal",
     bpm: 92,
     smooth: false,
     lines: [
@@ -633,10 +696,11 @@ const DEFAULT_SONGS = [
     ]
   },
   {
-    id: "kal_ho_naa_ho_suite_v15",
+    id: "kal_ho_naa_ho_suite_v16",
     title: "Kal Ho Naa Ho (Prelude + Mukhda + Interlude + Postlude)",
-    meta: "Title Track (2003) · Scale: C · Default 76 BPM",
+    meta: "Title Track (2003) · Scale: C · Bilawal Thaat",
     scale: 0,
+    thaat: "bilawal",
     bpm: 76,
     smooth: true,
     lines: [
@@ -666,36 +730,160 @@ const DEFAULT_SONGS = [
       }
     ]
   },
-  {
-    id: "alankar_warmup_suite_v15",
-    title: "Daily Sargam Alankar (Warmup + Interlude + Postlude)",
-    meta: "Bilawal Thaat Warmup · Scale: C · Default 92 BPM",
-    scale: 0,
-    bpm: 92,
-    smooth: false,
-    lines: [
-      { label: "Prelude / Aaroh", tokens: [["Sa","सा",0.75],["Re","रे",0.75],["Ga","ग",0.75],["Ma","म",0.75],["Pa","प",0.75],["Dha","ध",0.75],["Ni","नि",0.75],["Sa'","सां",1.5]] },
-      { label: "Interlude / Avroh", tokens: [["Sa'","सां",0.75],["Ni","नि",0.75],["Dha","ध",0.75],["Pa","प",0.75],["Ma","म",0.75],["Ga","ग",0.75],["Re","रे",0.75],["Sa","सा",1.5]] },
-      { label: "Postlude / Sa-Pa Cadence", tokens: [["Sa","सा",0.75],["Pa","प",0.75],["Sa'","सां",1.0],["Pa","प",0.75],["Ga","ग",0.75],["Re","रे",0.75],["Sa","सा",2.0]] }
-    ]
-  }
+      {
+        id: "mere_sapno_ki_rani_suite_v17",
+        title: "Mere Sapno Ki Rani (Prelude + Mukhda + Interlude + Postlude)",
+        meta: "Aradhana (1969) · Scale: C · Bilawal Thaat",
+        scale: 0,
+        thaat: "bilawal",
+        bpm: 96,
+        smooth: true,
+        lines: [
+          {
+            label: "Prelude · Flute & Rhythm Hook",
+            tokens: [["Sa","♪",0.75],["Ga","♪",0.75],["Pa","♪",0.75],["Dha","♪",1.0],["Pa","♪",0.75],["Ga","♪",1.25]]
+          },
+          {
+            label: "Mukhda · Line 1",
+            tokens: [["Ga","मे",0.75],["Ga","रे",0.75],["Ma","स",0.75],["Pa","प",0.75],["Ga","नो",1.0],["Re","की",0.75],["Ga","रा",0.75],["Sa","नी",1.25],["Re","क",0.75],["Ga","ब",0.75],["Re","आ",0.75],["Sa","ए",0.75],["Re","गी",1.75]]
+          },
+          {
+            label: "Interlude · Bright Turnaround",
+            tokens: [["Pa","♪",0.75],["Dha","♪",0.75],["Sa'","♪",1.0],["Dha","♪",0.75],["Pa","♪",0.75],["Ga","♪",1.5]]
+          },
+          {
+            label: "Postlude · Closing Echo",
+            tokens: [["Ga","♪",0.75],["Re","♪",0.75],["Ga","♪",0.75],["Re","♪",0.75],["Sa","♪",2.0]]
+          }
+        ]
+      },
+      {
+        id: "yeh_sham_mastani_suite_v17",
+        title: "Yeh Sham Mastani (Prelude + Mukhda + Interlude + Postlude)",
+        meta: "Kati Patang (1970) · Scale: C · Bilawal Thaat",
+        scale: 0,
+        thaat: "bilawal",
+        bpm: 92,
+        smooth: true,
+        lines: [
+          {
+            label: "Prelude · Groovy Motif",
+            tokens: [["Sa","♪",0.5],["Re","♪",0.5],["Ga","♪",0.75],["Pa","♪",0.75],["Dha","♪",1.0],["Pa","♪",1.25]]
+          },
+          {
+            label: "Mukhda · Line 1",
+            tokens: [["Pa","ये",0.75],["Dha","शाम",1.0],["Pa","म",0.75],["Ma","स्ता",1.0],["Ga","नी",1.0],["Ma","म",0.75],["Ga","द",0.75],["Re","हो",1.0],["Ga","श",0.75],["Re","में",0.75],["Sa","आ",0.75],["Re","ई",1.75]]
+          },
+          {
+            label: "Interlude · Mid-Song Lift",
+            tokens: [["Ga","♪",0.75],["Ma","♪",0.75],["Pa","♪",1.0],["Dha","♪",1.0],["Ni","♪",1.0],["Sa'","♪",1.5]]
+          },
+          {
+            label: "Postlude · Final Tag",
+            tokens: [["Sa'","♪",0.75],["Dha","♪",0.75],["Pa","♪",0.75],["Ga","♪",0.75],["Re","♪",0.75],["Sa","♪",2.0]]
+          }
+        ]
+      },
+      {
+        id: "tum_hi_ho_suite_v17",
+        title: "Tum Hi Ho (Prelude + Mukhda + Interlude + Postlude)",
+        meta: "Aashiqui 2 (2013) · Scale: B · Asavari Thaat",
+        scale: 11,
+        thaat: "asavari",
+        bpm: 72,
+        smooth: true,
+        lines: [
+          {
+            label: "Prelude · Piano Motif",
+            tokens: [["Pa","♪",1.0],["dha","♪",0.75],["Pa","♪",1.0],["ga","♪",1.0],["Re","♪",1.5]]
+          },
+          {
+            label: "Mukhda · Line 1",
+            tokens: [["Pa","हम",0.75],["dha","ते",0.75],["Pa","रे",1.0],["ga","हैं",1.25],["Re","बि",0.75],["ga","ना",0.75],["Re","अब",0.75],["Sa","जी",1.0],["Re","नहीं",1.0],["Sa","सक",0.75],["Re","ते",1.75]]
+          },
+          {
+            label: "Interlude · Emotional Bridge",
+            tokens: [["dha","♪",0.75],["ni","♪",0.75],["Sa'","♪",1.25],["ni","♪",0.75],["dha","♪",0.75],["Pa","♪",1.5]]
+          },
+          {
+            label: "Postlude · Soft Cadence",
+            tokens: [["Pa","♪",0.75],["ga","♪",0.75],["Re","♪",0.75],["ga","♪",0.75],["Re","♪",0.75],["Sa","♪",2.0]]
+          }
+        ]
+      },
+      {
+        id: "chaudhvin_ka_chand_suite_v17",
+        title: "Chaudhvin Ka Chand (Prelude + Mukhda + Interlude + Postlude)",
+        meta: "Chaudhvin Ka Chand (1960) · Scale: C · Bilawal Thaat",
+        scale: 0,
+        thaat: "bilawal",
+        bpm: 84,
+        smooth: true,
+        lines: [
+          {
+            label: "Prelude · Opening Fanfare",
+            tokens: [["Pa","♪",0.75],["Dha","♪",0.75],["Ni","♪",0.75],["Sa'","♪",1.25],["Ni","♪",0.75],["Dha","♪",0.75],["Pa","♪",1.5]]
+          },
+          {
+            label: "Mukhda · Line 1",
+            tokens: [["Sa","चौदह",1.0],["Re","वीं",0.75],["Ga","का",0.75],["Ma","चांद",1.25],["Ga","हो",0.75],["Re","या",0.75],["Ga","आ",1.0],["Re","फ",0.75],["Sa","ताब",1.75]]
+          },
+          {
+            label: "Interlude · Turnaround",
+            tokens: [["Ga","♪",0.75],["Ma","♪",0.75],["Pa","♪",1.0],["Dha","♪",1.0],["Pa","♪",0.75],["Ma","♪",0.75],["Ga","♪",1.5]]
+          },
+          {
+            label: "Postlude · Closing Echo",
+            tokens: [["Pa","♪",0.75],["Ma","♪",0.75],["Ga","♪",0.75],["Re","♪",0.75],["Sa","♪",2.0]]
+          }
+        ]
+      },
+      {
+        id: "pardesi_pardesi_suite_v17",
+        title: "Pardesi Pardesi (Prelude + Mukhda + Interlude + Postlude)",
+        meta: "Raja Hindustani (1996) · Scale: B · Asavari Thaat",
+        scale: 11,
+        thaat: "asavari",
+        bpm: 88,
+        smooth: true,
+        lines: [
+          {
+            label: "Prelude · Plaintive Intro",
+            tokens: [["Pa","♪",0.75],["dha","♪",0.75],["Pa","♪",1.0],["ga","♪",1.0],["Re","♪",1.5]]
+          },
+          {
+            label: "Mukhda · Line 1",
+            tokens: [["Pa","पर",0.75],["dha","दे",0.75],["Pa","सी",1.0],["ga","पर",0.75],["Re","दे",0.75],["ga","सी",1.0],["Re","जा",0.75],["Sa","ना",0.75],["Re","न",0.75],["Sa","हीं",1.75]]
+          },
+          {
+            label: "Interlude · Mid-Song Hook",
+            tokens: [["dha","♪",0.75],["ni","♪",0.75],["Sa'","♪",1.0],["ni","♪",0.75],["dha","♪",0.75],["Pa","♪",1.5]]
+          },
+          {
+            label: "Postlude · Final Echo",
+            tokens: [["Pa","♪",0.75],["ga","♪",0.75],["Re","♪",0.75],["ga","♪",0.75],["Re","♪",0.75],["Sa","♪",2.0]]
+          }
+        ]
+      }
+
 ];
 
 function loadSongs() {
   try {
-    const saved = JSON.parse(localStorage.getItem("sargam_songs_v15") || "null");
+    const saved = JSON.parse(localStorage.getItem("sargam_songs_v17") || "null");
     if (Array.isArray(saved) && saved.length) return saved;
   } catch (e) {}
   return DEFAULT_SONGS;
 }
 
 function saveSongsToStorage() {
-  localStorage.setItem("sargam_songs_v15", JSON.stringify(songs));
+  localStorage.setItem("sargam_songs_v17", JSON.stringify(songs));
 }
 
 let songs = loadSongs();
 let currentSongIdx = 0;
 let rootSemitone = (songs[0] && typeof songs[0].scale === "number") ? songs[0].scale : 11;
+let currentThaat = (songs[0] && songs[0].thaat) ? songs[0].thaat : "asavari";
 let currentInstrument = "harmonium";
 let flatTokens = [];
 let cursor = 0;
@@ -703,12 +891,200 @@ let smoothFeel = false;
 let manualBpmOverride = false;
 let manualFeelOverride = false;
 
+// === Scales & Thaat Encyclopedia ===
+function onThaatChange() {
+  const sel = document.getElementById("thaatSelect");
+  currentThaat = sel ? sel.value : "none";
+  if (songs[currentSongIdx]) {
+    songs[currentSongIdx].thaat = currentThaat;
+    saveSongsToStorage();
+  }
+  updateThaatLabel();
+  renderPiano();
+}
+
+function updateThaatLabel() {
+  const lbl = document.getElementById("thaatNotesLabel");
+  const def = THAAT_DEFS[currentThaat] || THAAT_DEFS.none;
+  if (!lbl) return;
+  if (!def.offsets.length) {
+    lbl.textContent = "Scale Highlight: Off";
+    return;
+  }
+  const names = def.offsets.map(o => SARGAM_BY_OFFSET[o]).join(" ");
+  lbl.textContent = `${def.name}: ${names}`;
+}
+
+function playThaatScale() {
+  getAudioCtx();
+  stopAllPlayback();
+  const def = THAAT_DEFS[currentThaat] || THAAT_DEFS.bilawal;
+  const offs = def.offsets.length ? def.offsets : [0,2,4,5,7,9,11];
+  const seq = [...offs, 12, ...[...offs].reverse()];
+  seq.forEach((off, idx) => {
+    const midi = 60 + rootSemitone + off;
+    const t = setTimeout(() => {
+      const keyEl = document.querySelector(`.piano [data-midi="${midi}"]`);
+      if (keyEl) keyEl.classList.add("hit-key");
+      playPianoMidi(midi, 0.34);
+      setTimeout(() => { if (keyEl) keyEl.classList.remove("hit-key"); }, 260);
+    }, idx * 290);
+    recPlayTimers.push(t);
+  });
+}
+
+// === Standard .MID (MIDI) File Parser & Importer ===
+function readVarLen(view, state) {
+  let val = 0;
+  while (state.pos < view.byteLength) {
+    const b = view.getUint8(state.pos++);
+    val = (val << 7) | (b & 0x7f);
+    if ((b & 0x80) === 0) break;
+  }
+  return val;
+}
+
+function parseStandardMidi(arrayBuffer) {
+  const view = new DataView(arrayBuffer);
+  if (view.byteLength < 14) throw new Error("Invalid MIDI file");
+  const headerMagic = String.fromCharCode(view.getUint8(0), view.getUint8(1), view.getUint8(2), view.getUint8(3));
+  if (headerMagic !== "MThd") throw new Error("Not a standard MIDI file");
+  const division = view.getUint16(12, false);
+  const ticksPerBeat = (division & 0x8000) ? 480 : (division || 480);
+
+  let pos = 8 + view.getUint32(4, false);
+  const rawEvents = [];
+
+  while (pos + 8 <= view.byteLength) {
+    const chunkId = String.fromCharCode(view.getUint8(pos), view.getUint8(pos+1), view.getUint8(pos+2), view.getUint8(pos+3));
+    const chunkLen = view.getUint32(pos + 4, false);
+    pos += 8;
+    const chunkEnd = Math.min(view.byteLength, pos + chunkLen);
+    if (chunkId === "MTrk") {
+      const state = { pos };
+      let tick = 0;
+      let runningStatus = 0;
+      while (state.pos < chunkEnd) {
+        tick += readVarLen(view, state);
+        if (state.pos >= chunkEnd) break;
+        let status = view.getUint8(state.pos);
+        if (status < 0x80) {
+          status = runningStatus;
+        } else {
+          state.pos++;
+          if (status < 0xf0) runningStatus = status;
+        }
+        const type = status & 0xf0;
+        if (type === 0x90 || type === 0x80) {
+          const note = view.getUint8(state.pos++);
+          const vel = view.getUint8(state.pos++);
+          const isOn = (type === 0x90 && vel > 0);
+          rawEvents.push({ tick, kind: isOn ? "on" : "off", midi: note });
+        } else if (type === 0xa0 || type === 0xb0 || type === 0xe0) {
+          state.pos += 2;
+        } else if (type === 0xc0 || type === 0xd0) {
+          state.pos += 1;
+        } else if (status === 0xff) {
+          const metaType = view.getUint8(state.pos++);
+          const len = readVarLen(view, state);
+          if (metaType === 0x51 && len === 3 && state.pos + 3 <= chunkEnd) {
+            const usPerBeat = (view.getUint8(state.pos) << 16) | (view.getUint8(state.pos + 1) << 8) | view.getUint8(state.pos + 2);
+            rawEvents.push({ tick, kind: "tempo", usPerBeat });
+          }
+          state.pos += len;
+        } else if (status === 0xf0 || status === 0xf7) {
+          const len = readVarLen(view, state);
+          state.pos += len;
+        } else {
+          break;
+        }
+      }
+    }
+    pos = chunkEnd;
+  }
+
+  rawEvents.sort((a, b) => a.tick - b.tick);
+  let curTempoUs = 500000; // 120 BPM default
+  let lastTick = 0;
+  let curMs = 0;
+  const openNotes = new Map();
+  const finished = [];
+
+  rawEvents.forEach(ev => {
+    const dt = ev.tick - lastTick;
+    if (dt > 0) {
+      curMs += (dt / ticksPerBeat) * (curTempoUs / 1000);
+      lastTick = ev.tick;
+    }
+    if (ev.kind === "tempo") {
+      curTempoUs = ev.usPerBeat;
+    } else if (ev.kind === "on") {
+      openNotes.set(ev.midi, curMs);
+    } else if (ev.kind === "off") {
+      if (openNotes.has(ev.midi)) {
+        const startMs = openNotes.get(ev.midi);
+        openNotes.delete(ev.midi);
+        finished.push({
+          tMs: Math.round(startMs),
+          durMs: Math.max(90, Math.round(curMs - startMs)),
+          midi: ev.midi
+        });
+      }
+    }
+  });
+
+  if (!finished.length) throw new Error("No playable notes found in MIDI");
+  const firstT = finished[0].tMs;
+  return finished.map(n => ({ tMs: Math.max(0, n.tMs - firstT), durMs: n.durMs, midi: n.midi }));
+}
+
+function handleMidiUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const events = parseStandardMidi(reader.result);
+      const title = file.name.replace(/\.(mid|midi)$/i, "");
+      const tokens = events.slice(0, 64).map(ev => {
+        const rel = (((ev.midi % 12) - rootSemitone) % 12 + 12) % 12;
+        const octMark = ev.midi >= 72 + rootSemitone ? "'" : (ev.midi < 60 + rootSemitone ? "." : "");
+        const s = (octMark === "." ? "." : "") + SARGAM_BY_OFFSET[rel] + (octMark === "'" ? "'" : "");
+        return [s, "♪", Math.max(0.5, Math.round((ev.durMs / 500) * 4) / 4)];
+      });
+      songs.push({
+        id: "midi_" + Date.now(),
+        title: `${title} (Imported MIDI Track)`,
+        meta: `${events.length} timestamped key events`,
+        scale: rootSemitone,
+        thaat: currentThaat,
+        bpm: 80,
+        smooth: true,
+        lines: [{ label: "Imported MIDI Notes (Preview)", tokens }],
+        recEvents: events
+      });
+      saveSongsToStorage();
+      currentSongIdx = songs.length - 1;
+      cursor = 0;
+      renderSongList();
+      renderStage();
+      updateRecButtonLabel();
+      playRecordedTrack();
+    } catch (err) {
+      alert("MIDI import error: " + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+  event.target.value = "";
+}
+
 // === Timestamped Performance Recorder & Replay ===
 let isRecordingTrack = false;
 let recordStartPerf = 0;
 let activeKeyPresses = new Map();
 let recPlayTimers = [];
 let isPlayingRec = false;
+let loopRecordedTrack = false;
 
 function getCurrentTrackEvents() {
   const song = songs[currentSongIdx];
@@ -721,6 +1097,15 @@ function updateRecButtonLabel() {
   if (playBtn) playBtn.textContent = `▶ Play Rec (${count})`;
 }
 
+function toggleLoopRec() {
+  loopRecordedTrack = !loopRecordedTrack;
+  const btn = document.getElementById("loopRecBtn");
+  if (btn) {
+    btn.textContent = loopRecordedTrack ? "Loop: ON" : "Loop: OFF";
+    btn.classList.toggle("gold-active", loopRecordedTrack);
+  }
+}
+
 function stopRecordedPlayback() {
   isPlayingRec = false;
   recPlayTimers.forEach(id => clearTimeout(id));
@@ -728,10 +1113,14 @@ function stopRecordedPlayback() {
   document.querySelectorAll(".piano .hit-key").forEach(k => k.classList.remove("hit-key"));
 }
 
-function toggleRecordTrack() {
-  getAudioCtx();
+function stopAllPlayback() {
   stopDemoPlay();
   stopRecordedPlayback();
+}
+
+function toggleRecordTrack() {
+  getAudioCtx();
+  stopAllPlayback();
 
   const btn = document.getElementById("recBtn");
   if (!isRecordingTrack) {
@@ -743,7 +1132,7 @@ function toggleRecordTrack() {
     }
     updateRecButtonLabel();
     if (btn) {
-      btn.textContent = "⏹ Stop & Save Rec";
+      btn.textContent = "⏹ Save Rec";
       btn.classList.add("rec-active");
     }
   } else {
@@ -763,7 +1152,7 @@ function toggleRecordTrack() {
     saveSongsToStorage();
     updateRecButtonLabel();
     if (btn) {
-      btn.textContent = "⏺ Rec Key Track";
+      btn.textContent = "⏺ Rec Track";
       btn.classList.remove("rec-active");
     }
   }
@@ -795,19 +1184,21 @@ function handlePianoKeyUp(midi) {
 
 function playRecordedTrack() {
   getAudioCtx();
-  stopDemoPlay();
   if (isRecordingTrack) toggleRecordTrack();
-  stopRecordedPlayback();
+  stopAllPlayback();
 
   const events = getCurrentTrackEvents();
   if (!events.length) return;
+
+  const speedPct = parseInt(document.getElementById("recSpeedSlider")?.value || "100", 10) || 100;
+  const speed = Math.max(0.5, Math.min(1.5, speedPct / 100));
 
   isPlayingRec = true;
   let maxEndMs = 0;
 
   events.forEach(ev => {
-    const tMs = Math.max(0, Number(ev.tMs) || 0);
-    const durMs = Math.max(80, Number(ev.durMs) || 250);
+    const tMs = Math.round((Math.max(0, Number(ev.tMs) || 0)) / speed);
+    const durMs = Math.max(80, Math.round((Number(ev.durMs) || 250) / speed));
     const midi = Number(ev.midi) || 60;
     if (tMs + durMs > maxEndMs) maxEndMs = tMs + durMs;
 
@@ -824,7 +1215,11 @@ function playRecordedTrack() {
     recPlayTimers.push(tStart);
   });
 
-  const tDone = setTimeout(() => stopRecordedPlayback(), maxEndMs + 120);
+  const tDone = setTimeout(() => {
+    const shouldLoop = loopRecordedTrack && isPlayingRec;
+    stopRecordedPlayback();
+    if (shouldLoop) playRecordedTrack();
+  }, maxEndMs + 180);
   recPlayTimers.push(tDone);
 }
 
@@ -833,6 +1228,7 @@ function openTrackJsonModal() {
   const payload = {
     title: song.title || "Track",
     scale: rootSemitone,
+    thaat: currentThaat,
     instrument: currentInstrument,
     events: getCurrentTrackEvents()
   };
@@ -869,8 +1265,14 @@ function applyTrackJson() {
       if (typeof parsed.scale === "number") {
         syncScaleDropdown(parsed.scale);
         songs[currentSongIdx].scale = parsed.scale;
-        renderPiano();
       }
+      if (parsed.thaat && THAAT_DEFS[parsed.thaat]) {
+        currentThaat = parsed.thaat;
+        songs[currentSongIdx].thaat = parsed.thaat;
+        document.getElementById("thaatSelect").value = parsed.thaat;
+        updateThaatLabel();
+      }
+      renderPiano();
       saveSongsToStorage();
       updateRecButtonLabel();
     }
@@ -900,8 +1302,14 @@ function applySongDefaultPlayback(force = false) {
   if (!song) return;
   if (typeof song.scale === "number") {
     syncScaleDropdown(song.scale);
-    renderPiano();
   }
+  if (song.thaat && THAAT_DEFS[song.thaat]) {
+    currentThaat = song.thaat;
+    const tSel = document.getElementById("thaatSelect");
+    if (tSel) tSel.value = currentThaat;
+  }
+  updateThaatLabel();
+  renderPiano();
   if (force || !manualBpmOverride) {
     setBpm(typeof song.bpm === "number" ? song.bpm : 80, false);
   }
@@ -973,6 +1381,7 @@ function getAudioCtx() {
 }
 function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
+// === 15 Indian & Keyboard Instruments Synthesis Engine ===
 function playPianoMidi(midi, duration = 0.65) {
   const ctx = getAudioCtx();
   const now = ctx.currentTime;
@@ -981,11 +1390,11 @@ function playPianoMidi(midi, duration = 0.65) {
   const releaseTail = 0.03;
   const inst = currentInstrument || "harmonium";
 
-  if (inst === "harmonium") {
+  if (inst === "harmonium" || inst === "harmonium_chorus" || inst === "accordion_org") {
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(Math.min(2500, freq * 4.2), now);
-    filter.Q.setValueAtTime(1.3, now);
+    filter.frequency.setValueAtTime(Math.min(inst === "harmonium_chorus" ? 3100 : 2500, freq * 4.5), now);
+    filter.Q.setValueAtTime(1.4, now);
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.001, now);
@@ -996,11 +1405,23 @@ function playPianoMidi(midi, duration = 0.65) {
     filter.connect(env);
     env.connect(ctx.destination);
 
-    [
-      { freq: freq, detune: -3, type: "sawtooth", gain: 0.45 },
-      { freq: freq, detune: 4, type: "triangle", gain: 0.55 },
-      { freq: freq * 2, detune: 0, type: "sine", gain: 0.14 }
-    ].forEach(v => {
+    const voices = inst === "harmonium_chorus"
+      ? [
+          { freq: freq, detune: -6, type: "sawtooth", gain: 0.35 },
+          { freq: freq, detune: 6, type: "sawtooth", gain: 0.35 },
+          { freq: freq * 2, detune: 2, type: "triangle", gain: 0.25 }
+        ]
+      : inst === "accordion_org"
+        ? [
+            { freq: freq, detune: -8, type: "square", gain: 0.22 },
+            { freq: freq, detune: 8, type: "triangle", gain: 0.55 }
+          ]
+        : [
+            { freq: freq, detune: -3, type: "sawtooth", gain: 0.45 },
+            { freq: freq, detune: 4, type: "triangle", gain: 0.55 },
+            { freq: freq * 2, detune: 0, type: "sine", gain: 0.14 }
+          ];
+    voices.forEach(v => {
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
       osc.type = v.type;
@@ -1015,7 +1436,7 @@ function playPianoMidi(midi, duration = 0.65) {
     return;
   }
 
-  if (inst === "flute") {
+  if (inst === "bansuri") {
     const filter = ctx.createBiquadFilter();
     filter.type = "bandpass";
     filter.frequency.setValueAtTime(Math.min(3200, freq * 2.2), now);
@@ -1065,6 +1486,94 @@ function playPianoMidi(midi, duration = 0.65) {
     return;
   }
 
+  if (inst === "sitar" || inst === "tanpura_pluck") {
+    const decay = inst === "tanpura_pluck" ? Math.max(0.9, dur * 1.4) : Math.max(0.45, dur);
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(Math.min(4800, freq * 5.5), now);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 1.8), now + decay);
+    filter.Q.setValueAtTime(3.2, now);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.001, now);
+    env.gain.linearRampToValueAtTime(0.28, now + 0.008);
+    env.gain.exponentialRampToValueAtTime(0.0008, now + decay);
+    filter.connect(env);
+    env.connect(ctx.destination);
+
+    [
+      { mult: 1, type: "sawtooth", gain: 0.6 },
+      { mult: 2, type: "sawtooth", gain: 0.3 },
+      { mult: 3, type: "triangle", gain: 0.18 }
+    ].forEach(p => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = p.type;
+      osc.frequency.setValueAtTime(freq * p.mult, now);
+      g.gain.value = p.gain;
+      osc.connect(g);
+      g.connect(filter);
+      osc.start(now);
+      osc.stop(now + decay + 0.03);
+    });
+    return;
+  }
+
+  if (inst === "santoor" || inst === "celesta_bell") {
+    const decay = Math.max(0.5, dur * 1.2);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.001, now);
+    env.gain.linearRampToValueAtTime(0.26, now + 0.005);
+    env.gain.exponentialRampToValueAtTime(0.0008, now + decay);
+    env.connect(ctx.destination);
+
+    const ratios = inst === "santoor" ? [1, 2, 3.01] : [1, 2, 4];
+    ratios.forEach((r, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = idx === 0 ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(freq * r, now);
+      g.gain.value = idx === 0 ? 0.65 : (0.25 / idx);
+      osc.connect(g);
+      g.connect(env);
+      osc.start(now);
+      osc.stop(now + decay + 0.03);
+    });
+    return;
+  }
+
+  if (inst === "sarangi" || inst === "shehnai") {
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(Math.min(3600, freq * (inst === "shehnai" ? 3.5 : 2.6)), now);
+    filter.Q.setValueAtTime(inst === "shehnai" ? 2.8 : 1.8, now);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.001, now);
+    env.gain.linearRampToValueAtTime(0.24, now + (inst === "sarangi" ? 0.07 : 0.03));
+    env.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+    filter.connect(env);
+    env.connect(ctx.destination);
+
+    const osc = ctx.createOscillator();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(freq, now);
+
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    lfo.frequency.setValueAtTime(inst === "sarangi" ? 5.8 : 4.5, now);
+    lfoGain.gain.setValueAtTime(freq * 0.015, now);
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+
+    osc.connect(filter);
+    osc.start(now);
+    lfo.start(now);
+    osc.stop(now + dur + 0.03);
+    lfo.stop(now + dur + 0.03);
+    return;
+  }
+
   if (inst === "pluck_test") {
     const shortDur = Math.min(0.28, dur);
     const env = ctx.createGain();
@@ -1082,11 +1591,14 @@ function playPianoMidi(midi, duration = 0.65) {
     return;
   }
 
+  // Keyboard variants: warm_piano, bright_grand, soft_felt, electric_ep
   const preset = inst === "bright_grand"
     ? { maxCut: 6800, minCut: 700, peak: 0.30, p1: 0.55, p2: 0.30, p3: 0.15 }
     : inst === "soft_felt"
       ? { maxCut: 2200, minCut: 260, peak: 0.22, p1: 0.78, p2: 0.16, p3: 0.02 }
-      : { maxCut: 4500, minCut: 380, peak: 0.28, p1: 0.65, p2: 0.22, p3: 0.07 };
+      : inst === "electric_ep"
+        ? { maxCut: 3200, minCut: 420, peak: 0.26, p1: 0.70, p2: 0.10, p3: 0.22 }
+        : { maxCut: 4500, minCut: 380, peak: 0.28, p1: 0.65, p2: 0.22, p3: 0.07 };
 
   const filter = ctx.createBiquadFilter();
   filter.type = "lowpass";
@@ -1102,7 +1614,7 @@ function playPianoMidi(midi, duration = 0.65) {
   master.connect(ctx.destination);
 
   [
-    { mult: 1, gain: preset.p1, type: "triangle" },
+    { mult: 1, gain: preset.p1, type: inst === "electric_ep" ? "sine" : "triangle" },
     { mult: 2, gain: preset.p2, type: "sine" },
     { mult: 3, gain: preset.p3, type: "sine" }
   ].forEach(p => {
@@ -1287,7 +1799,7 @@ async function toggleMicWaitMode() {
     cancelAnimationFrame(rafId);
     if (micStream) micStream.getTracks().forEach(t => t.stop());
     micStream = null;
-    btn.textContent = "🎤 Start Mic Wait Mode (v15)";
+    btn.textContent = "🎤 Mic Wait (v17)";
     btn.classList.remove("mic-active");
     heard.textContent = "Mic: Off";
     heard.className = "badge heard";
@@ -1296,8 +1808,7 @@ async function toggleMicWaitMode() {
     return;
   }
 
-  if (isDemoPlaying) stopDemoPlay();
-  stopRecordedPlayback();
+  stopAllPlayback();
 
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     alert("Microphone requires HTTPS on iPad or localhost on Mac.");
@@ -1317,7 +1828,7 @@ async function toggleMicWaitMode() {
     micBuf = new Float32Array(analyser.fftSize);
 
     micActive = true;
-    btn.textContent = "🎤 Listening (Tap to Stop)";
+    btn.textContent = "🎤 Listening (Stop)";
     btn.classList.add("mic-active");
     heard.textContent = "Listening...";
     listenLoop();
@@ -1404,12 +1915,14 @@ function renderPiano() {
   const piano = document.getElementById("piano");
   piano.innerHTML = "";
   const whites = [];
+  const thaatSet = new Set((THAAT_DEFS[currentThaat] || THAAT_DEFS.none).offsets);
+
   for (let m = 48; m <= 84; m++) {
     const pc = m % 12;
     if (WHITE_OFFSETS.includes(pc)) {
       const rel = ((pc - rootSemitone) % 12 + 12) % 12;
       const d = document.createElement("div");
-      d.className = "key-white" + (rel === 0 ? " sa-root" : "");
+      d.className = "key-white" + (rel === 0 ? " sa-root" : "") + (thaatSet.has(rel) ? " thaat-note" : "");
       d.dataset.midi = m;
       d.innerHTML = `<span class="k-sargam">${SARGAM_BY_OFFSET[rel]}</span><span class="k-note">${NOTE_NAMES[pc]}</span>`;
       bindKeyPressEvents(d, m);
@@ -1424,7 +1937,7 @@ function renderPiano() {
       const leftPct = ((oct * 7 + BLACK_MAP[pc] + 0.68) / whites.length) * 100;
       const rel = ((pc - rootSemitone) % 12 + 12) % 12;
       const d = document.createElement("div");
-      d.className = "key-black" + (rel === 0 ? " sa-root" : "");
+      d.className = "key-black" + (rel === 0 ? " sa-root" : "") + (thaatSet.has(rel) ? " thaat-note" : "");
       d.style.left = leftPct + "%";
       d.dataset.midi = m;
       d.innerHTML = `<span class="k-sargam">${SARGAM_BY_OFFSET[rel]}</span>`;
@@ -1443,8 +1956,7 @@ function renderSongList() {
     d.className = "song-item" + (idx === currentSongIdx ? " active" : "");
     d.innerHTML = `<div class="t">${s.title}</div><div class="sub">${s.meta || "Custom Song"}</div>`;
     d.onclick = () => {
-      stopDemoPlay();
-      stopRecordedPlayback();
+      stopAllPlayback();
       currentSongIdx = idx;
       cursor = 0;
       manualBpmOverride = false;
@@ -1518,8 +2030,7 @@ function skipNote() {
 }
 
 function resetSong() {
-  stopDemoPlay();
-  stopRecordedPlayback();
+  stopAllPlayback();
   cursor = 0;
   flatTokens.forEach(t => t.el.classList.remove("done"));
   highlightCursor();
@@ -1556,7 +2067,7 @@ function saveNewSong() {
     })
   }));
   const curBpm = parseInt(document.getElementById("bpmSlider")?.value || "80", 10) || 80;
-  songs.push({ id: "song_" + Date.now(), title, meta, scale: rootSemitone, bpm: curBpm, smooth: smoothFeel, lines, recEvents: [] });
+  songs.push({ id: "song_" + Date.now(), title, meta, scale: rootSemitone, thaat: currentThaat, bpm: curBpm, smooth: smoothFeel, lines, recEvents: [] });
   saveSongsToStorage();
   currentSongIdx = songs.length - 1;
   cursor = 0;
