@@ -367,28 +367,24 @@
     </div>
   </div>
 
-  <div class="stage" id="stage"></div>
-
-  <div class="piano-dock">
-    <div class="piano" id="piano"></div>
-  </div>
+  <div class="ctrl-pill" id="feelBar" style="margin: 0 18px 10px; flex-wrap: wrap; gap: 8px;">
+  <span>BPM:</span>
+  <button class="btn-pill" onclick="nudgeBpm(-5)">-5</button>
+  <button class="btn-pill" onclick="setBpm(60, true)">60</button>
+  <button class="btn-pill" onclick="setBpm(76, true)">76</button>
+  <button class="btn-pill" onclick="setBpm(92, true)">92</button>
+  <button class="btn-pill" onclick="setBpm(108, true)">108</button>
+  <button class="btn-pill" onclick="nudgeBpm(5)">+5</button>
+  <span style="margin-left:8px;">Feel:</span>
+  <button class="btn-pill" id="feelBtn" onclick="toggleFeelMode(true)">Smooth / Legato</button>
+  <span style="margin-left:8px;">Note Beat:</span>
+  <button class="btn-pill" onclick="adjustCurrentBeat(-0.25)">-0.25</button>
+  <strong id="curBeatVal">1.00</strong>
+  <button class="btn-pill" onclick="adjustCurrentBeat(0.25)">+0.25</button>
 </div>
+<div class="stage" id="stage"></div>
 
-<div class="modal-bg" id="addModal">
-  <div class="modal">
-    <h3>Add Custom Song</h3>
-    <input id="newTitle" placeholder="Song Title (e.g., Lag Ja Gale)" />
-    <input id="newMeta" placeholder="Movie / Singer (optional)" />
-    <div style="font-size:12px;color:var(--muted);">Format: <code>Sargam|Lyric</code> separated by spaces (e.g. <code>Sa|Zin Re|da Ga|gi</code>). Lowercase <code>re ga dha ni</code> = komal, <code>ma</code> = tivra Ma, <code>.Pa</code> = lower octave, <code>Sa'</code> = upper octave.</div>
-    <textarea id="newBody" placeholder="Sa|Lag Ga|Ja Pa|Ga Dha|le"></textarea>
-    <div class="modal-actions">
-      <button class="btn-pill" onclick="closeAddModal()">Cancel</button>
-      <button class="btn-pill play-active" onclick="saveNewSong()">Save</button>
-    </div>
-  </div>
-</div>
-
-<script>
+  <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
@@ -412,10 +408,12 @@ function parseSargamToOffset(tok) {
 
 const DEFAULT_SONGS = [
   {
-    id: "zindagi_preludes_interlude_v10",
+    id: "zindagi_preludes_interlude_v11",
     title: "Zindagi Har Kadam · Preludes & Interlude",
-    meta: "Meri Jung (1985) · Scale: B",
+    meta: "Meri Jung (1985) · Scale: B · Default 84 BPM",
     scale: 11,
+    bpm: 84,
+    smooth: true,
     lines: [
       {
         label: "Opening Motif · Phrase 1",
@@ -442,10 +440,12 @@ const DEFAULT_SONGS = [
     ]
   },
   {
-    id: "zindagi_har_kadam_full_v10",
+    id: "zindagi_har_kadam_full_v11",
     title: "Zindagi Har Kadam (Full)",
-    meta: "Meri Jung (1985) · Scale: B",
+    meta: "Meri Jung (1985) · Scale: B · Default 84 BPM",
     scale: 11,
+    bpm: 84,
+    smooth: true,
     lines: [
       {
         label: "Mukhda · Line 1",
@@ -482,20 +482,24 @@ const DEFAULT_SONGS = [
     ]
   },
   {
-    id: "lag_ja_gale_prelude_v10",
+    id: "lag_ja_gale_prelude_v11",
     title: "Lag Ja Gale · Opening Prelude Motif",
-    meta: "Woh Kaun Thi? (1964) · Instrumental Phrase",
+    meta: "Woh Kaun Thi? (1964) · Scale: D · Default 68 BPM",
     scale: 2,
+    bpm: 68,
+    smooth: true,
     lines: [
       { label: "Prelude Phrase 1", tokens: [["Pa","♪",1.0],["Dha","♪",0.75],["Pa","♪",1.0],["Ma","♪",0.75],["Ga","♪",1.0],["Ma","♪",0.75],["Ga","♪",0.75],["Re","♪",0.75],["Sa","♪",2.0]] },
       { label: "Prelude Phrase 2", tokens: [["Ga","♪",0.75],["Ma","♪",0.75],["Pa","♪",1.0],["Dha","♪",1.0],["Ni","♪",1.0],["Sa'","♪",1.25],["Ni","♪",0.75],["Dha","♪",0.75],["Pa","♪",2.0]] }
     ]
   },
   {
-    id: "lag_ja_gale_v10",
+    id: "lag_ja_gale_v11",
     title: "Lag Ja Gale",
-    meta: "Woh Kaun Thi? (1964) · Lata Mangeshkar",
+    meta: "Woh Kaun Thi? (1964) · Scale: D · Default 68 BPM",
     scale: 2,
+    bpm: 68,
+    smooth: true,
     lines: [
       { label: "Mukhda · Line 1", tokens: [["Ga","लग",0.75],["Ma","जा",0.75],["Pa","ग",1.0],["Dha","ले",1.25],["Pa","कि",0.75],["Ma","फिर",0.75],["Ga","ये",1.0],["Re","ह",0.75],["Ga","सीं",0.75],["Ma","रात",1.0],["Ga","हो",0.75],["Re","न",0.75],["Sa","हो",1.75]] },
       { label: "Mukhda · Line 2", tokens: [["Sa","शा",0.75],["Re","यद",0.75],["ga","फिर",1.0],["Ma","इस",0.75],["Pa","ज",1.0],["Dha","नम",1.25],["Pa","में",0.75],["Ma","मु",0.75],["Ga","ला",0.75],["Re","क़ात",1.0],["Sa","हो",0.75],["Re","न",0.75],["Sa","हो",1.75]] },
@@ -503,20 +507,24 @@ const DEFAULT_SONGS = [
     ]
   },
   {
-    id: "pal_pal_interlude_v10",
+    id: "pal_pal_interlude_v11",
     title: "Pal Pal Dil Ke Paas · Interlude Hook",
-    meta: "Blackmail (1973) · Instrumental Motif",
+    meta: "Blackmail (1973) · Scale: C · Default 76 BPM",
     scale: 0,
+    bpm: 76,
+    smooth: true,
     lines: [
       { label: "Interlude Line 1", tokens: [["Sa","♪",0.75],["Re","♪",0.75],["Ga","♪",0.75],["Ma","♪",0.75],["Pa","♪",1.25],["Ma","♪",0.75],["Ga","♪",0.75],["Re","♪",1.5]] },
       { label: "Interlude Line 2", tokens: [["Ga","♪",0.75],["Pa","♪",0.75],["Dha","♪",1.0],["Pa","♪",1.0],["Ma","♪",0.75],["Ga","♪",0.75],["Re","♪",0.75],["Sa","♪",2.0]] }
     ]
   },
   {
-    id: "pal_pal_dil_ke_paas_v10",
+    id: "pal_pal_dil_ke_paas_v11",
     title: "Pal Pal Dil Ke Paas",
-    meta: "Blackmail (1973) · Kishore Kumar",
+    meta: "Blackmail (1973) · Scale: C · Default 76 BPM",
     scale: 0,
+    bpm: 76,
+    smooth: true,
     lines: [
       { label: "Mukhda · Line 1", tokens: [["Pa","पल",0.75],["Pa","पल",0.75],["Dha","दिल",1.25],["Pa","के",0.75],["Ma","पास",1.5],["Ga","तुम",0.75],["Re","रह",0.75],["Ga","ती",0.75],["Ma","हो",1.75]] },
       { label: "Mukhda · Line 2", tokens: [["Ga","जी",0.75],["Ma","वन",0.75],["Pa","मी",1.25],["Ma","ठी",0.75],["Ga","प्यास",1.5],["Re","यह",0.75],["Sa","कह",0.75],["Re","ती",0.75],["Ga","हो",1.75]] },
@@ -524,10 +532,12 @@ const DEFAULT_SONGS = [
     ]
   },
   {
-    id: "tujhse_naraz_nahi_v10",
+    id: "tujhse_naraz_nahi_v11",
     title: "Tujhse Naraz Nahi Zindagi",
-    meta: "Masoom (1983) · Anup Ghoshal",
+    meta: "Masoom (1983) · Scale: C · Default 72 BPM",
     scale: 0,
+    bpm: 72,
+    smooth: true,
     lines: [
       { label: "Mukhda · Line 1", tokens: [["Sa","तुझ",0.75],["Re","से",0.75],["Ga","ना",1.0],["Ma","राज़",1.5],["Pa","न",0.75],["Dha","हीं",1.25],["Pa","ज़िं",0.75],["Ma","द",0.75],["Ga","गी",1.75]] },
       { label: "Mukhda · Line 2", tokens: [["Re","है",0.75],["Ga","रान",1.0],["Ma","हूं",1.25],["Ga","मैं",1.25],["Re","ओ",0.75],["Sa","है",0.75],["Re","रान",1.0],["Ga","हूं",0.75],["Sa","मैं",2.0]] },
@@ -535,30 +545,36 @@ const DEFAULT_SONGS = [
     ]
   },
   {
-    id: "chhu_kar_mere_manko_v10",
+    id: "chhu_kar_mere_manko_v11",
     title: "Chhu Kar Mere Manko",
-    meta: "Yaarana (1981) · Kishore Kumar",
+    meta: "Yaarana (1981) · Scale: C · Default 92 BPM",
     scale: 0,
+    bpm: 92,
+    smooth: true,
     lines: [
       { label: "Mukhda · Line 1", tokens: [["Sa","छू",0.75],["Re","कर",0.75],["Ga","मे",0.75],["Ma","रे",0.75],["Pa","मन",1.0],["Dha","को",1.25],["Pa","कि",0.75],["Ma","या",0.75],["Ga","तू",0.75],["Re","ने",0.75],["Ga","क्या",0.75],["Re","इ",0.75],["Sa","शा",0.75],["Sa","रा",1.75]] },
       { label: "Mukhda · Line 2", tokens: [["Ga","बद",0.75],["Ma","ला",0.75],["Pa","ये",1.0],["Dha","मौ",1.0],["Ni","सम",1.25],["Sa'","ल",1.0],["Ni","गे",0.75],["Dha","प्या",0.75],["Pa","रा",0.75],["Ma","जग",0.75],["Ga","सा",0.75],["Re","रा",0.75],["Sa","...",2.0]] }
     ]
   },
   {
-    id: "ajeeb_dastaan_v10",
+    id: "ajeeb_dastaan_v11",
     title: "Ajeeb Dastaan Hai Yeh",
-    meta: "Dil Apna Aur Preet Parai (1960)",
+    meta: "Dil Apna Aur Preet Parai (1960) · Scale: C · Default 92 BPM",
     scale: 0,
+    bpm: 92,
+    smooth: false,
     lines: [
       { label: "Mukhda · Line 1", tokens: [["Sa","अ",0.75],["Ga","जीब",1.25],["Pa","दा",0.75],["Pa","स्तां",1.25],["Dha","है",0.75],["Pa","ये",1.0],["Ma","क",0.75],["Ga","हां",0.75],["Re","शु",0.75],["Ma","रू",0.75],["Ga","क",0.75],["Re","हां",0.75],["Sa","ख़",0.75],["Sa","तम",1.75]] },
       { label: "Mukhda · Line 2", tokens: [["Sa","ये",0.75],["Ga","मं",1.25],["Pa","ज़ि",0.75],["Pa","लें",1.25],["Dha","हैं",0.75],["Pa","कौन",1.25],["Ma","सी",0.75],["Ga","न",0.75],["Re","वो",0.75],["Ma","स",0.75],["Ga","मझ",0.75],["Re","स",0.75],["Sa","के",0.75],["Sa","न",0.75],["Sa","हम",2.0]] }
     ]
   },
   {
-    id: "kal_ho_naa_ho_v10",
+    id: "kal_ho_naa_ho_v11",
     title: "Kal Ho Naa Ho",
-    meta: "Title Track (2003) · Sonu Nigam",
+    meta: "Title Track (2003) · Scale: C · Default 76 BPM",
     scale: 0,
+    bpm: 76,
+    smooth: true,
     lines: [
       { label: "Mukhda · Line 1", tokens: [["Sa","हर",0.75],["Re","घ",0.75],["Ga","ड़ी",1.0],["Re","ब",0.75],["Ga","दल",0.75],["Ma","र",0.75],["Ga","ही",0.75],["Re","है",1.25],["Sa","रूप",0.75],["Re","ज़िं",0.75],["Ga","द",0.75],["Re","गी",1.75]] },
       { label: "Mukhda · Line 2", tokens: [["Sa","छांव",1.0],["Re","है",0.75],["Ga","क",0.75],["Re","भी",1.0],["Ga","क",0.75],["Ma","भी",0.75],["Ga","है",0.75],["Re","धूप",1.25],["Sa","ज़िं",0.75],["Re","द",0.75],["Ga","गी",0.75],["Re","...",2.0]] },
@@ -566,10 +582,12 @@ const DEFAULT_SONGS = [
     ]
   },
   {
-    id: "alankar_warmup_v10",
+    id: "alankar_warmup_v11",
     title: "Daily Sargam Alankar",
-    meta: "Bilawal Thaat Warmup",
+    meta: "Bilawal Thaat Warmup · Scale: C · Default 92 BPM",
     scale: 0,
+    bpm: 92,
+    smooth: false,
     lines: [
       { label: "Aaroh", tokens: [["Sa","सा",0.75],["Re","रे",0.75],["Ga","ग",0.75],["Ma","म",0.75],["Pa","प",0.75],["Dha","ध",0.75],["Ni","नि",0.75],["Sa'","सां",1.5]] },
       { label: "Avroh", tokens: [["Sa'","सां",0.75],["Ni","नि",0.75],["Dha","ध",0.75],["Pa","प",0.75],["Ma","म",0.75],["Ga","ग",0.75],["Re","रे",0.75],["Sa","सा",1.5]] }
@@ -579,7 +597,7 @@ const DEFAULT_SONGS = [
 
 function loadSongs() {
   try {
-    const saved = JSON.parse(localStorage.getItem("sargam_songs_v10") || "null");
+    const saved = JSON.parse(localStorage.getItem("sargam_songs_v11") || "null");
     if (Array.isArray(saved) && saved.length) return saved;
   } catch (e) {}
   return DEFAULT_SONGS;
@@ -590,11 +608,75 @@ let currentSongIdx = 0;
 let rootSemitone = (songs[0] && typeof songs[0].scale === "number") ? songs[0].scale : 11;
 let flatTokens = [];
 let cursor = 0;
+let smoothFeel = true;
+let manualBpmOverride = false;
+let manualFeelOverride = false;
 
 function syncScaleDropdown(val) {
   rootSemitone = val;
   const sel = document.getElementById("scaleSelect");
   if (sel) sel.value = String(val);
+}
+
+function renderFeelButton() {
+  const btn = document.getElementById("feelBtn");
+  if (btn) btn.textContent = smoothFeel ? "Smooth / Legato" : "Straight / Crisp";
+}
+
+function applySongDefaultPlayback(force = false) {
+  const song = songs[currentSongIdx];
+  if (!song) return;
+  if (typeof song.scale === "number") {
+    syncScaleDropdown(song.scale);
+    renderPiano();
+  }
+  if (force || !manualBpmOverride) {
+    setBpm(typeof song.bpm === "number" ? song.bpm : 84, false);
+  }
+  if (force || !manualFeelOverride) {
+    smoothFeel = (typeof song.smooth === "boolean") ? song.smooth : true;
+    renderFeelButton();
+  }
+}
+
+function setBpm(val, isManual = true) {
+  if (isManual) manualBpmOverride = true;
+  const clamped = Math.max(45, Math.min(150, val));
+  const slider = document.getElementById("bpmSlider");
+  const label = document.getElementById("bpmVal");
+  if (slider) slider.value = String(clamped);
+  if (label) label.textContent = String(clamped);
+}
+
+function nudgeBpm(delta) {
+  const slider = document.getElementById("bpmSlider");
+  const cur = slider ? (parseInt(slider.value, 10) || 84) : 84;
+  setBpm(cur + delta, true);
+}
+
+function toggleFeelMode(isManual = true) {
+  if (isManual) manualFeelOverride = true;
+  smoothFeel = !smoothFeel;
+  renderFeelButton();
+}
+
+function updateBeatDisplay() {
+  const el = document.getElementById("curBeatVal");
+  const cur = flatTokens[cursor];
+  if (el) el.textContent = (cur && typeof cur.beats === "number") ? cur.beats.toFixed(2) : "1.00";
+}
+
+function adjustCurrentBeat(delta) {
+  const cur = flatTokens[cursor];
+  if (!cur) return;
+  const nextBeats = Math.max(0.25, Math.min(4.0, Math.round(((cur.beats || 1) + delta) * 4) / 4));
+  cur.beats = nextBeats;
+  const song = songs[currentSongIdx];
+  if (song && song.lines[cur.lineIdx] && song.lines[cur.lineIdx].tokens[cur.tokIdx]) {
+    song.lines[cur.lineIdx].tokens[cur.tokIdx][2] = nextBeats;
+    localStorage.setItem("sargam_songs_v11", JSON.stringify(songs));
+  }
+  updateBeatDisplay();
 }
 
 // === Warmer Multi-Harmonic Piano Sound Engine ===
@@ -615,7 +697,7 @@ function playPianoMidi(midi, duration = 0.65) {
   const ctx = getAudioCtx();
   const now = ctx.currentTime;
   const freq = midiToFreq(midi);
-  const dur = Math.max(0.18, duration);
+  const dur = Math.max(0.16, duration);
 
   const filter = ctx.createBiquadFilter();
   filter.type = "lowpass";
@@ -676,7 +758,7 @@ function toggleTanpura() {
   btn.classList.add("gold-active");
 }
 
-// === Rhythmic Demo Piano Playback (v10) ===
+// === Rhythmic Demo Piano Playback (v11) ===
 let isDemoPlaying = false;
 let demoTimeout = null;
 
@@ -705,17 +787,18 @@ function runDemoStep() {
   highlightCursor();
   const tok = flatTokens[cursor];
   const bpmEl = document.getElementById("bpmSlider");
-  const bpm = bpmEl ? (parseInt(bpmEl.value, 10) || 88) : 88;
+  const bpm = bpmEl ? (parseInt(bpmEl.value, 10) || 84) : 84;
   const beatMs = 60000 / bpm;
   const beats = (tok && typeof tok.beats === "number" && tok.beats > 0) ? tok.beats : 1;
-  const stepMs = Math.max(160, Math.round(beatMs * beats));
+  const stepMs = Math.max(150, Math.round(beatMs * beats));
+  const noteGate = smoothFeel ? 0.96 : 0.65;
 
   document.querySelectorAll(".piano .hit-key").forEach(k => k.classList.remove("hit-key"));
   if (tok && tok.offset !== null) {
     const midi = getTargetMidi(tok);
     const keyEl = document.querySelector(`.piano [data-midi="${midi}"]`);
     if (keyEl) keyEl.classList.add("hit-key");
-    playPianoMidi(midi, Math.min(1.6, (stepMs / 1000) * 0.92));
+    playPianoMidi(midi, Math.min(1.8, (stepMs / 1000) * noteGate));
   }
 
   demoTimeout = setTimeout(() => {
@@ -740,6 +823,9 @@ function toggleDemoPlay() {
   }
   if (!flatTokens.length) return;
   if (cursor >= flatTokens.length) cursor = 0;
+
+  // Apply song's default tempo & feel on play unless user explicitly overrode them
+  applySongDefaultPlayback(false);
 
   isDemoPlaying = true;
   const btn = document.getElementById("demoPlayBtn");
@@ -811,7 +897,7 @@ async function toggleMicWaitMode() {
     cancelAnimationFrame(rafId);
     if (micStream) micStream.getTracks().forEach(t => t.stop());
     micStream = null;
-    btn.textContent = "🎤 Start Mic Wait Mode (v10)";
+    btn.textContent = "🎤 Start Mic Wait Mode (v11)";
     btn.classList.remove("mic-active");
     heard.textContent = "Mic: Off";
     heard.className = "badge heard";
@@ -957,10 +1043,9 @@ function renderSongList() {
       stopDemoPlay();
       currentSongIdx = idx;
       cursor = 0;
-      if (typeof s.scale === "number") {
-        syncScaleDropdown(s.scale);
-        renderPiano();
-      }
+      manualBpmOverride = false;
+      manualFeelOverride = false;
+      applySongDefaultPlayback(true);
       renderSongList();
       renderStage();
     };
@@ -974,13 +1059,13 @@ function renderStage() {
   flatTokens = [];
   stage.innerHTML = "";
 
-  song.lines.forEach((line) => {
+  song.lines.forEach((line, lineIdx) => {
     const card = document.createElement("div");
     card.className = "line-card";
     card.innerHTML = `<div class="line-label">${line.label}</div>`;
     const row = document.createElement("div");
     row.className = "tokens";
-    line.tokens.forEach((entry) => {
+    line.tokens.forEach((entry, tokIdx) => {
       const sargam = entry[0];
       const lyric = entry[1];
       const beats = (typeof entry[2] === "number" && entry[2] > 0) ? entry[2] : 1;
@@ -991,7 +1076,7 @@ function renderStage() {
       el.innerHTML = `<span class="sargam">${sargam}</span><span class="lyric">${lyric}</span>`;
       el.onclick = () => { cursor = idx; highlightCursor(); if (offset !== null) hearTargetNote(); };
       row.appendChild(el);
-      flatTokens.push({ sargam, lyric, beats, offset, el });
+      flatTokens.push({ sargam, lyric, beats, offset, lineIdx, tokIdx, el });
     });
     card.appendChild(row);
     stage.appendChild(card);
@@ -1008,6 +1093,7 @@ function highlightCursor() {
 
   const cur = flatTokens[cursor];
   if (!cur) return;
+  updateBeatDisplay();
   cur.el.scrollIntoView({ behavior: "smooth", block: "nearest" });
   if (cur.offset !== null) {
     const midi = getTargetMidi(cur);
@@ -1043,7 +1129,7 @@ function onScaleChange() {
   rootSemitone = parseInt(document.getElementById("scaleSelect").value, 10);
   if (songs[currentSongIdx]) {
     songs[currentSongIdx].scale = rootSemitone;
-    localStorage.setItem("sargam_songs_v10", JSON.stringify(songs));
+    localStorage.setItem("sargam_songs_v11", JSON.stringify(songs));
   }
   renderPiano();
   if (tanpuraNodes) { toggleTanpura(); toggleTanpura(); }
@@ -1064,8 +1150,9 @@ function saveNewSong() {
       return [s || "Sa", l || s || "", isNaN(beatsVal) ? 1 : beatsVal];
     })
   }));
-  songs.push({ id: "song_" + Date.now(), title, meta, scale: rootSemitone, lines });
-  localStorage.setItem("sargam_songs_v10", JSON.stringify(songs));
+  const curBpm = parseInt(document.getElementById("bpmSlider")?.value || "84", 10) || 84;
+  songs.push({ id: "song_" + Date.now(), title, meta, scale: rootSemitone, bpm: curBpm, smooth: smoothFeel, lines });
+  localStorage.setItem("sargam_songs_v11", JSON.stringify(songs));
   currentSongIdx = songs.length - 1;
   cursor = 0;
   closeAddModal();
@@ -1073,7 +1160,7 @@ function saveNewSong() {
   renderStage();
 }
 
-syncScaleDropdown(rootSemitone);
+applySongDefaultPlayback(true);
 renderSongList();
 renderStage();
 renderPiano();
