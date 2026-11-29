@@ -325,7 +325,7 @@
 <div class="main">
   <div class="topbar">
     <button class="btn-pill" onclick="document.body.classList.toggle('sidebar-collapsed')">☰ Songs</button>
-    <button class="btn-pill" id="micBtn" onclick="toggleMicWaitMode()">🎤 Start Mic Wait Mode (v6)</button>
+    <button class="btn-pill" id="micBtn" onclick="toggleMicWaitMode()">🎤 Start Mic Wait Mode (v7)</button>
     <button class="btn-pill" id="demoPlayBtn" onclick="toggleDemoPlay()">▶ Demo Play</button>
     <button class="btn-pill" onclick="stopDemoPlay()">■ Stop</button>
     <div class="ctrl-pill">
@@ -535,9 +535,24 @@ let cursor = 0;
 // === WebAudio Reference Tone & Tanpura ===
 let audioCtx = null;
 function getAudioCtx() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === "suspended") audioCtx.resume();
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state !== "running") {
+    audioCtx.resume().catch(() => {});
+  }
   return audioCtx;
+}
+function unlockIOSAudio() {
+  const ctx = getAudioCtx();
+  try {
+    const b = ctx.createBuffer(1, 1, 22050);
+    const s = ctx.createBufferSource();
+    s.buffer = b;
+    s.connect(ctx.destination);
+    s.start(0);
+  } catch (e) {}
 }
 function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
@@ -654,7 +669,7 @@ async function toggleMicWaitMode() {
     cancelAnimationFrame(rafId);
     if (micStream) micStream.getTracks().forEach(t => t.stop());
     micStream = null;
-    btn.textContent = "🎤 Start Mic Wait Mode (v6)";
+    btn.textContent = "🎤 Start Mic Wait Mode (v7)";
     btn.classList.remove("mic-active");
     heard.textContent = "Mic: Off";
     heard.className = "badge heard";
@@ -893,6 +908,79 @@ function saveNewSong() {
 renderSongList();
 renderStage();
 renderPiano();
+
+// === Demo Piano Playback (v7 · iOS Audio Unlocked) ===
+var isDemoPlaying = false;
+var demoTimer = null;
+
+function toggleDemoPlay() {
+  unlockIOSAudio();
+  if (isDemoPlaying) {
+    pauseDemoPlay();
+    return;
+  }
+  if (typeof micActive !== "undefined" && micActive) {
+    toggleMicWaitMode();
+  }
+  if (!flatTokens || !flatTokens.length) return;
+  if (cursor >= flatTokens.length) cursor = 0;
+
+  isDemoPlaying = true;
+  const btn = document.getElementById("demoPlayBtn");
+  if (btn) {
+    btn.textContent = "❚❚ Pause";
+    btn.classList.add("play-active");
+  }
+  stepDemoPlay();
+}
+
+function stepDemoPlay() {
+  if (!isDemoPlaying || !flatTokens.length) return;
+  highlightCursor();
+
+  const cur = flatTokens[cursor];
+  const bpmEl = document.getElementById("bpmSlider");
+  const bpm = bpmEl ? (parseInt(bpmEl.value, 10) || 88) : 88;
+  const stepMs = Math.round(60000 / bpm);
+
+  if (cur && cur.offset !== null) {
+    const midi = getTargetMidi(cur);
+    playPianoMidi(midi, Math.min(0.85, (stepMs / 1000) * 0.88));
+    const keyEl = document.querySelector(`.piano [data-midi="${midi}"]`);
+    if (keyEl) {
+      keyEl.classList.add("hit-key");
+      setTimeout(() => keyEl.classList.remove("hit-key"), Math.max(150, Math.round(stepMs * 0.72)));
+    }
+  }
+
+  demoTimer = setTimeout(() => {
+    if (!isDemoPlaying) return;
+    if (cursor + 1 < flatTokens.length) {
+      cursor++;
+      stepDemoPlay();
+    } else {
+      stopDemoPlay();
+    }
+  }, stepMs);
+}
+
+function pauseDemoPlay() {
+  isDemoPlaying = false;
+  clearTimeout(demoTimer);
+  const btn = document.getElementById("demoPlayBtn");
+  if (btn) {
+    btn.textContent = "▶ Demo Play";
+    btn.classList.remove("play-active");
+  }
+  highlightCursor();
+}
+
+function stopDemoPlay() {
+  pauseDemoPlay();
+  cursor = 0;
+  flatTokens.forEach(t => t.el.classList.remove("done"));
+  highlightCursor();
+}
 </script>
 </body>
 </html>
